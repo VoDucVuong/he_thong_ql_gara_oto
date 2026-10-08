@@ -5,11 +5,8 @@
 @section('content')
 <div class="row align-items-center g-4 py-4">
     <div class="col-lg-7">
-        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill mb-3">
-            <i class="bi bi-stars me-1"></i> Tích hợp AI Chẩn Đoán &amp; Tư Vấn
-        </span>
         <h1 class="display-5 fw-bold text-dark lh-sm mb-3">
-            Hệ Thống Quản Lý Gara Ô Tô Chuyên Nghiệp
+            Hệ Thống Quản Lý Gara Ô Tô
         </h1>
         <p class="lead text-muted mb-4">
             Giải pháp số hóa toàn diện quy trình tiếp nhận xe, theo dõi phiếu sửa chữa, quản lý kho phụ tùng và tư vấn dịch vụ thông minh dựa trên triệu chứng khách hàng.

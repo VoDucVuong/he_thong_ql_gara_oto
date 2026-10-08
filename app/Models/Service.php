@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Service extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'name',
+        'description',
+        'price',
+        'estimated_minutes',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'price' => 'decimal:2',
+            'estimated_minutes' => 'integer',
+        ];
+    }
+
+    public function repairOrderServices(): HasMany
+    {
+        return $this->hasMany(RepairOrderService::class);
+    }
+
+    public function symptomKnowledgeBases(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            SymptomKnowledgeBase::class,
+            'symptom_services',
+            'service_id',
+            'symptom_knowledge_base_id'
+        )->withTimestamps();
+    }
+}

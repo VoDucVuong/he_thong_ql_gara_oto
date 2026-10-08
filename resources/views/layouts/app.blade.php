@@ -39,7 +39,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
         <div class="container">
             <a class="navbar-brand text-warning" href="{{ url('/') }}">
-                <i class="bi bi-wrench-adjustable-circle me-1"></i> GARA AUTO
+                <i class="bi bi-wrench-adjustable-circle me-1"></i> GARA Ô TÔ
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Bật tắt chuyển hướng">
                 <span class="navbar-toggler-icon"></span>
