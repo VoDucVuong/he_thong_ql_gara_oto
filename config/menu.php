@@ -27,14 +27,14 @@ return [
             'icon' => 'bi-people',
             'route' => 'admin.customers.index',
             'roles' => ['admin'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Xe',
             'icon' => 'bi-car-front',
             'route' => 'admin.vehicles.index',
             'roles' => ['admin'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Phiếu sửa chữa',
@@ -120,14 +120,14 @@ return [
             'icon' => 'bi-people',
             'route' => 'staff.customers.index',
             'roles' => ['staff'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Xe',
             'icon' => 'bi-car-front',
             'route' => 'staff.vehicles.index',
             'roles' => ['staff'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Dịch vụ và phụ tùng',
