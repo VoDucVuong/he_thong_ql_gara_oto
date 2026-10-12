@@ -52,27 +52,79 @@
                             <i class="bi bi-house-door me-1"></i> Trang chủ
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white-50" href="#">
-                            <i class="bi bi-truck-front me-1"></i> Tra cứu xe
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white-50" href="#">
-                            <i class="bi bi-tools me-1"></i> Bảng giá dịch vụ
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-warning-emphasis" href="#">
-                            <i class="bi bi-robot me-1"></i> Trợ lý AI
-                        </a>
-                    </li>
+
+                    @auth
+                        @if(auth()->user()->isAdmin())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active fw-semibold' : '' }}" href="{{ route('admin.dashboard') }}">
+                                    <i class="bi bi-speedometer2 me-1"></i> Bàn làm việc Admin
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.staffs.*') ? 'active fw-semibold' : '' }}" href="{{ route('admin.staffs.index') }}">
+                                    <i class="bi bi-people me-1"></i> Quản lý Nhân viên
+                                </a>
+                            </li>
+                        @elseif(auth()->user()->isStaff())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('staff.dashboard') ? 'active fw-semibold' : '' }}" href="{{ route('staff.dashboard') }}">
+                                    <i class="bi bi-tools me-1"></i> Bàn làm việc KTV
+                                </a>
+                            </li>
+                        @elseif(auth()->user()->isCustomer())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('customer.dashboard') ? 'active fw-semibold' : '' }}" href="{{ route('customer.dashboard') }}">
+                                    <i class="bi bi-person-workspace me-1"></i> Khu vực của tôi
+                                </a>
+                            </li>
+                        @endif
+                    @endauth
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
-                    <a href="#" class="btn btn-outline-light btn-sm">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
-                    </a>
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                        </a>
+                        <a href="{{ route('register') }}" class="btn btn-warning btn-sm fw-semibold">
+                            <i class="bi bi-person-plus me-1"></i> Đăng ký
+                        </a>
+                    @else
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i>
+                                <span>{{ auth()->user()->name }}</span>
+                                @if(auth()->user()->isAdmin())
+                                    <span class="badge bg-danger text-uppercase">Admin</span>
+                                @elseif(auth()->user()->isStaff())
+                                    <span class="badge bg-primary text-uppercase">Staff</span>
+                                @else
+                                    <span class="badge bg-success text-uppercase">Khách hàng</span>
+                                @endif
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <span class="dropdown-item-text small text-muted">
+                                        {{ auth()->user()->email }}
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('password.change') }}">
+                                        <i class="bi bi-key me-2"></i> Đổi mật khẩu
+                                    </a>
+                                </li>
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @endguest
                 </div>
             </div>
         </div>
@@ -137,7 +189,7 @@
     <footer class="footer py-3 mt-auto">
         <div class="container text-center">
             <p class="mb-1">
-                &copy; {{ date('Y') }} <strong>Gara Auto</strong> - Hệ thống quản lý gara ô tô tích hợp AI tư vấn dịch vụ sửa chữa.
+                &copy; {{ date('Y') }} <strong>Gara Ô Tô</strong> - Hệ thống quản lý gara ô tô tích hợp AI tư vấn dịch vụ sửa chữa.
             </p>
             <small class="text-secondary">Đồ án tốt nghiệp / Quản lý Gara Ô Tô &bull; Phiên bản 1.0</small>
         </div>
