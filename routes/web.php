@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Route;
 
 // Trang chủ chung
 Route::get('/', function () {
-    return view('home');
+    $services = \App\Models\Service::where('status', 'active')->take(6)->get();
+    return view('home', compact('services'));
 })->name('home');
 
 // Nhóm xác thực khách / chưa đăng nhập

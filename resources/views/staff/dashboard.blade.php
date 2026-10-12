@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Bàn làm việc Nhân viên - Gara Ô Tô')
 

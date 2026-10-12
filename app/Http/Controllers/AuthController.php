@@ -75,7 +75,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('customer.dashboard')
+        return redirect()->route('home')
             ->with('success', 'Đăng ký tài khoản thành công! Hồ sơ khách hàng đã được đồng bộ.');
     }
 

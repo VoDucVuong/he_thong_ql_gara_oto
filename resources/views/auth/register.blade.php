@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.customer')
 
 @section('title', 'Đăng ký tài khoản khách hàng - Gara Ô Tô')
 

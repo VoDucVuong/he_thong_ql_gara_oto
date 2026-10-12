@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isStaff()) ? 'layouts.admin' : 'layouts.customer')
 
 @section('title', 'Đổi mật khẩu - Gara Ô Tô')
 
