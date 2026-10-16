@@ -6,7 +6,6 @@ use App\Models\Customer;
 use App\Models\RepairOrder;
 use App\Models\User;
 use App\Models\Vehicle;
-use App\Models\VehicleOwnerHistory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

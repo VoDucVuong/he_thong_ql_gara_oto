@@ -4,7 +4,6 @@ namespace App\Http\Requests\Customer;
 
 use App\Models\Vehicle;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreVehicleRequest extends FormRequest
 {
