@@ -47,7 +47,7 @@ class CustomerController extends Controller
 
         $customer = $this->customerService->create($request->validated());
 
-        return redirect()->route('staff.customers.show', $customer)
-            ->with('success', "Đã thêm khách hàng {$customer->name} (Mã: {$customer->code})!");
+        return redirect()->route('staff.customers.index')
+            ->with('success', "Đã thêm khách hàng {$customer->name} (Mã: {$customer->code}) thành công!");
     }
 }

@@ -2,12 +2,20 @@
 @section('title', 'Chi tiết Khách hàng: ' . $customer->name)
 
 @section('content')
+{{-- Breadcrumb: Khách hàng > Chi tiết --}}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ route('admin.customers.index') }}">Khách hàng</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+    </ol>
+</nav>
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">
         <i class="bi bi-person-circle text-primary me-2"></i>
         {{ $customer->name }}
         @if($customer->trashed())
-            <span class="badge bg-danger ms-2">Đã ẩn</span>
+            <span class="badge bg-danger ms-2">Đã xóa</span>
         @endif
     </h4>
     <div class="d-flex gap-2">
@@ -23,8 +31,8 @@
 </div>
 
 <div class="row g-4">
-    {{-- Thông tin cơ bản --}}
-    <div class="col-md-4">
+    {{-- Thông tin khách hàng --}}
+    <div class="col-md-5">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-4">
                 <h6 class="fw-bold text-muted text-uppercase small mb-3">Thông tin khách hàng</h6>
@@ -40,26 +48,26 @@
                     <dt class="col-5 text-muted">Tài khoản</dt>
                     <dd class="col-7">
                         @if($customer->user)
-                            <span class="badge bg-success-subtle text-success">{{ $customer->user->email }}</span>
+                            <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Có tài khoản ({{ $customer->user->email }})</span>
                         @else
-                            <span class="text-muted">Vãng lai</span>
+                            <span class="badge bg-secondary-subtle text-secondary">Không có tài khoản (Vãng lai)</span>
                         @endif
                     </dd>
-                    <dt class="col-5 text-muted">Ngày tạo</dt>
-                    <dd class="col-7">{{ $customer->created_at->format('d/m/Y') }}</dd>
                 </dl>
             </div>
         </div>
     </div>
 
-    {{-- Danh sách xe --}}
-    <div class="col-md-8">
+    {{-- Bảng xe gọn: Biển số, Hãng, Mẫu + nút Xem xe + Thêm xe cho khách này --}}
+    <div class="col-md-7">
         <div class="card border-0 shadow-sm rounded-3">
             <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
-                <h6 class="fw-bold mb-0"><i class="bi bi-car-front text-warning me-2"></i>Xe của khách hàng</h6>
-                <a href="{{ route('staff.vehicles.create', ['customer_id' => $customer->id]) }}" class="btn btn-sm btn-warning text-dark">
-                    <i class="bi bi-plus-circle me-1"></i>Thêm xe
-                </a>
+                <h6 class="fw-bold mb-0"><i class="bi bi-car-front text-warning me-2"></i>Danh sách Xe</h6>
+                @if(!$customer->trashed())
+                    <a href="{{ route('admin.vehicles.create', ['customer_id' => $customer->id]) }}" class="btn btn-sm btn-warning text-dark fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i>Thêm xe cho khách này
+                    </a>
+                @endif
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -67,33 +75,31 @@
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">Biển số</th>
-                                <th>Hãng / Dòng xe</th>
-                                <th>Năm / Màu</th>
-                                <th>Trạng thái</th>
-                                <th class="pe-3"></th>
+                                <th>Hãng xe</th>
+                                <th>Dòng xe</th>
+                                <th class="text-end pe-3">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($customer->vehicles as $vehicle)
-                                <tr class="{{ $vehicle->trashed() ? 'table-secondary' : '' }}">
-                                    <td class="ps-3 fw-semibold">{{ $vehicle->license_plate }}</td>
-                                    <td>{{ $vehicle->brand }} {{ $vehicle->model }}</td>
-                                    <td>{{ $vehicle->year }} · {{ $vehicle->color }}</td>
-                                    <td>
+                                <tr class="{{ $vehicle->trashed() ? 'table-secondary text-muted' : '' }}">
+                                    <td class="ps-3 fw-bold">
+                                        {{ $vehicle->license_plate }}
                                         @if($vehicle->trashed())
-                                            <span class="badge bg-danger">Ẩn</span>
-                                        @else
-                                            <span class="badge bg-success">Hoạt động</span>
+                                            <span class="badge bg-danger ms-1 small">Đã xóa</span>
                                         @endif
                                     </td>
-                                    <td class="pe-3">
-                                        <a href="{{ route('admin.vehicles.show', $vehicle->id) }}" class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-eye"></i>
+                                    <td>{{ $vehicle->brand }}</td>
+                                    <td>{{ $vehicle->model }}</td>
+                                    <td class="text-end pe-3">
+                                        <a href="{{ route('admin.vehicles.show', ['vehicle' => $vehicle->id, 'customer' => $customer->id]) }}"
+                                           class="btn btn-sm btn-outline-primary" title="Xem chi tiết xe">
+                                            <i class="bi bi-eye me-1"></i>Xem xe
                                         </a>
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="text-center text-muted py-4">Chưa có xe nào.</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted py-4">Khách hàng chưa có xe nào.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

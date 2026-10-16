@@ -2,9 +2,17 @@
 @section('title', 'Sửa xe: ' . $vehicle->license_plate)
 
 @section('content')
+{{-- Breadcrumb: Xe > Sửa --}}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ route('admin.vehicles.index') }}">Xe</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Sửa</li>
+    </ol>
+</nav>
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Sửa thông tin xe</h4>
-    <a href="{{ route('admin.vehicles.show', $vehicle) }}" class="btn btn-sm btn-outline-secondary">
+    <a href="{{ route('admin.vehicles.index') }}" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-arrow-left me-1"></i>Quay lại
     </a>
 </div>

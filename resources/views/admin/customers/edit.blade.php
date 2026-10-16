@@ -2,9 +2,17 @@
 @section('title', 'Sửa thông tin Khách hàng: ' . $customer->name)
 
 @section('content')
+{{-- Breadcrumb: Khách hàng > Sửa --}}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ route('admin.customers.index') }}">Khách hàng</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Sửa</li>
+    </ol>
+</nav>
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Sửa khách hàng</h4>
-    <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-sm btn-outline-secondary">
+    <a href="{{ route('admin.customers.index') }}" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-arrow-left me-1"></i>Quay lại
     </a>
 </div>
@@ -18,7 +26,7 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Mã khách hàng</label>
-                        <input type="text" class="form-control bg-light" value="{{ $customer->code }}" disabled>
+                        <input type="text" class="form-control bg-light font-monospace" value="{{ $customer->code }}" disabled>
                     </div>
 
                     <div class="mb-3">
@@ -45,7 +53,7 @@
                         @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
                         <i class="bi bi-check-circle me-1"></i>Lưu thay đổi
                     </button>
                 </form>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateCustomerRequest;
+use App\Http\Requests\Staff\StoreCustomerRequest;
 use App\Models\Customer;
 use App\Services\CustomerService;
 use Illuminate\Http\RedirectResponse;
@@ -20,16 +21,36 @@ class CustomerController extends Controller
     {
         $this->authorize('viewAny', Customer::class);
 
-        $customers = $this->customerService->getList(15, $request->input('search'));
+        $search    = $request->input('search');
+        $tab       = $request->input('tab', 'active');
+        $customers = $this->customerService->getList(15, $search, $tab);
+        $counts    = $this->customerService->getCounts($search);
 
-        return view('admin.customers.index', compact('customers'));
+        return view('admin.customers.index', compact('customers', 'search', 'tab', 'counts'));
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', Customer::class);
+
+        return view('admin.customers.create');
+    }
+
+    public function store(StoreCustomerRequest $request): RedirectResponse
+    {
+        $this->authorize('create', Customer::class);
+
+        $customer = $this->customerService->create($request->validated());
+
+        return redirect()->route('admin.customers.index')
+            ->with('success', "Đã thêm khách hàng {$customer->name} (Mã: {$customer->code}) thành công!");
     }
 
     public function show(Customer $customer): View
     {
         $this->authorize('view', $customer);
 
-        $customer->load(['user', 'vehicles' => fn($q) => $q->withTrashed(), 'repairOrders']);
+        $customer->load(['user', 'vehicles' => fn($q) => $q->withTrashed()]);
 
         return view('admin.customers.show', compact('customer'));
     }
@@ -47,7 +68,7 @@ class CustomerController extends Controller
 
         $this->customerService->update($customer, $request->validated());
 
-        return redirect()->route('admin.customers.show', $customer)
+        return redirect()->route('admin.customers.index')
             ->with('success', "Đã cập nhật thông tin khách hàng {$customer->name}!");
     }
 
@@ -55,10 +76,13 @@ class CustomerController extends Controller
     {
         $this->authorize('delete', $customer);
 
-        $this->customerService->hide($customer);
-
-        return redirect()->route('admin.customers.index')
-            ->with('success', "Đã ẩn khách hàng {$customer->name}!");
+        try {
+            $this->customerService->hide($customer);
+            return redirect()->route('admin.customers.index')
+                ->with('success', "Đã xóa khách hàng {$customer->name}!");
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     public function restore(int $id): RedirectResponse
@@ -68,7 +92,7 @@ class CustomerController extends Controller
 
         $this->customerService->restore($customer);
 
-        return redirect()->route('admin.customers.index')
+        return redirect()->route('admin.customers.index', ['tab' => 'trashed'])
             ->with('success', "Đã khôi phục khách hàng {$customer->name}!");
     }
 }

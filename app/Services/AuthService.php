@@ -52,7 +52,7 @@ class AuthService
         return match ($user->role) {
             'admin' => 'admin.dashboard',
             'staff' => 'staff.dashboard',
-            default => 'home',
+            default => 'customer.dashboard',
         };
     }
 

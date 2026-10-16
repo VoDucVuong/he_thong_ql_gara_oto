@@ -39,6 +39,11 @@ class Vehicle extends Model
      */
     public static function normalizePlate(string $plate): string
     {
+        $upper = strtoupper(trim($plate));
+        if (preg_match('/^CHUABIEN-?(\d+)$/i', $upper, $matches)) {
+            return sprintf('CHUABIEN-%03d', (int) $matches[1]);
+        }
+
         return strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $plate));
     }
 

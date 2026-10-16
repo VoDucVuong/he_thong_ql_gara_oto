@@ -53,7 +53,7 @@ class VehicleController extends Controller
 
         $vehicle = $this->vehicleService->create($request->validated());
 
-        return redirect()->route('staff.vehicles.show', $vehicle)
+        return redirect()->route('staff.vehicles.index')
             ->with('success', "Đã thêm xe biển số {$vehicle->license_plate} thành công!");
     }
 
@@ -78,7 +78,7 @@ class VehicleController extends Controller
 
         $this->vehicleService->transferOwner($vehicle, $newCustomer, auth()->id());
 
-        return redirect()->route('staff.vehicles.show', $vehicle)
+        return redirect()->route('staff.vehicles.index')
             ->with('success', "Đã chuyển xe sang chủ mới: {$newCustomer->name}!");
     }
 }

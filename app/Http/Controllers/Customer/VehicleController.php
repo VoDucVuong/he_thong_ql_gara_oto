@@ -73,7 +73,7 @@ class VehicleController extends Controller
 
         $vehicle = $this->vehicleService->create($data);
 
-        return redirect()->route('customer.vehicles.show', $vehicle)
+        return redirect()->route('customer.vehicles.index')
             ->with('success', "Đã thêm xe thành công!");
     }
 }

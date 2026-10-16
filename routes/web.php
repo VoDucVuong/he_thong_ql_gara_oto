@@ -43,6 +43,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Quản lý khách hàng
     Route::get('/customers', [\App\Http\Controllers\Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customers/create', [\App\Http\Controllers\Admin\CustomerController::class, 'create'])->name('customers.create');
+    Route::post('/customers', [\App\Http\Controllers\Admin\CustomerController::class, 'store'])->name('customers.store');
     Route::get('/customers/{customer}', [\App\Http\Controllers\Admin\CustomerController::class, 'show'])->name('customers.show');
     Route::get('/customers/{customer}/edit', [\App\Http\Controllers\Admin\CustomerController::class, 'edit'])->name('customers.edit');
     Route::put('/customers/{customer}', [\App\Http\Controllers\Admin\CustomerController::class, 'update'])->name('customers.update');
@@ -51,11 +53,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Quản lý xe
     Route::get('/vehicles', [\App\Http\Controllers\Admin\VehicleController::class, 'index'])->name('vehicles.index');
+    Route::get('/vehicles/create', [\App\Http\Controllers\Admin\VehicleController::class, 'create'])->name('vehicles.create');
+    Route::post('/vehicles', [\App\Http\Controllers\Admin\VehicleController::class, 'store'])->name('vehicles.store');
     Route::get('/vehicles/{vehicle}', [\App\Http\Controllers\Admin\VehicleController::class, 'show'])->name('vehicles.show');
     Route::get('/vehicles/{vehicle}/edit', [\App\Http\Controllers\Admin\VehicleController::class, 'edit'])->name('vehicles.edit');
     Route::put('/vehicles/{vehicle}', [\App\Http\Controllers\Admin\VehicleController::class, 'update'])->name('vehicles.update');
     Route::delete('/vehicles/{vehicle}', [\App\Http\Controllers\Admin\VehicleController::class, 'destroy'])->name('vehicles.destroy');
     Route::post('/vehicles/{id}/restore', [\App\Http\Controllers\Admin\VehicleController::class, 'restore'])->name('vehicles.restore');
+    Route::get('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Admin\VehicleController::class, 'transferOwnerForm'])->name('vehicles.transfer-owner.form');
+    Route::post('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Admin\VehicleController::class, 'transferOwner'])->name('vehicles.transfer-owner');
 });
 
 // Khu vực Nhân viên (Staff)

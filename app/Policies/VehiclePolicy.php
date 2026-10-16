@@ -28,11 +28,11 @@ class VehiclePolicy
     }
 
     /**
-     * Staff và admin tạo xe
+     * Admin, staff và customer có thể tạo xe
      */
     public function create(User $user): bool
     {
-        return $user->isAdmin() || $user->isStaff();
+        return $user->isAdmin() || $user->isStaff() || $user->isCustomer();
     }
 
     /**

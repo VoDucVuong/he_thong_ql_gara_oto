@@ -196,7 +196,7 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('customer.dashboard') }}#xe">
+                                        <a class="dropdown-item" href="{{ route('customer.vehicles.index') }}">
                                             <i class="bi bi-car-front me-2 text-primary"></i> Xe của tôi
                                         </a>
                                     </li>
