@@ -41,7 +41,7 @@ return [
             'icon' => 'bi-clipboard2-pulse',
             'route' => 'admin.repair-orders.index',
             'roles' => ['admin'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Dịch vụ',
@@ -99,21 +99,21 @@ return [
             'icon' => 'bi-hourglass-split',
             'route' => 'staff.queue.index',
             'roles' => ['staff'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Tiếp nhận xe',
             'icon' => 'bi-plus-circle',
             'route' => 'staff.intake.create',
             'roles' => ['staff'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Phiếu của tôi',
             'icon' => 'bi-clipboard-check',
             'route' => 'staff.my-orders.index',
             'roles' => ['staff'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Khách hàng',

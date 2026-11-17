@@ -62,8 +62,11 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="fw-bold mb-0"><i class="bi bi-car-front text-primary me-2"></i> Danh Sách Xe Của Bạn</h5>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('customer.vehicles.index') }}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-list me-1"></i>Tất cả xe
+                        <a href="{{ route('customer.repair-orders.index') }}" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-clipboard2-check me-1"></i>Phiếu sửa chữa
+                        </a>
+                        <a href="{{ route('customer.repair-orders.create') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-calendar-plus me-1"></i>Gửi yêu cầu
                         </a>
                         <a href="{{ route('customer.vehicles.create') }}" class="btn btn-warning text-dark btn-sm fw-semibold">
                             <i class="bi bi-plus-circle me-1"></i>Thêm xe

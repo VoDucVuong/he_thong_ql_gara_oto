@@ -80,4 +80,94 @@ class RepairOrder extends Model
     {
         return $this->hasOne(Invoice::class);
     }
+
+    /**
+     * Kiểm tra phiếu đã ở trạng thái cuối (khóa hoàn toàn)
+     */
+    public function isTerminal(): bool
+    {
+        return in_array($this->status, ['delivered', 'cancelled'], true);
+    }
+
+    /**
+     * Kiểm tra có thể chỉnh sửa nội dung/ghi chú không
+     */
+    public function canBeEdited(): bool
+    {
+        return !$this->isTerminal();
+    }
+
+    /**
+     * Đã có đầy đủ 3 trường tiếp nhận (odo, xăng, tình trạng xe)
+     */
+    public function hasCompleteIntake(): bool
+    {
+        return $this->odometer_in !== null
+            && !empty($this->fuel_level)
+            && !empty($this->condition_notes);
+    }
+
+    /**
+     * Nhãn tiếng Việt cho trạng thái
+     */
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'received' => 'Đã tiếp nhận',
+            'in_progress' => 'Đang sửa chữa',
+            'waiting_parts' => 'Chờ phụ tùng',
+            'completed' => 'Đã sửa xong',
+            'delivered' => 'Đã bàn giao xe',
+            'cancelled' => 'Đã hủy',
+            default => $this->status,
+        };
+    }
+
+    /**
+     * Bootstrap badge class theo trạng thái
+     */
+    public function statusBadgeClass(): string
+    {
+        return match ($this->status) {
+            'received' => 'bg-info text-dark',
+            'in_progress' => 'bg-primary',
+            'waiting_parts' => 'bg-warning text-dark',
+            'completed' => 'bg-success',
+            'delivered' => 'bg-secondary',
+            'cancelled' => 'bg-danger',
+            default => 'bg-light text-dark',
+        };
+    }
+
+    /**
+     * Nhãn mức nhiên liệu
+     */
+    public function fuelLevelLabel(): string
+    {
+        return match ($this->fuel_level) {
+            'E' => 'Cạn (E)',
+            '1/4' => '1/4 bình',
+            '1/2' => '1/2 bình',
+            '3/4' => '3/4 bình',
+            'F' => 'Đầy bình (F)',
+            default => $this->fuel_level ?? '—',
+        };
+    }
+
+    /**
+     * Scope: Hàng chờ tiếp nhận (status = received hoặc chưa có KTV)
+     */
+    public function scopeReceivedQueue($query)
+    {
+        return $query->where('status', 'received')
+            ->orderBy('received_at', 'asc');
+    }
+
+    /**
+     * Scope: Phiếu được gán cho KTV cụ thể
+     */
+    public function scopeForTechnician($query, int $technicianId)
+    {
+        return $query->where('technician_id', $technicianId);
+    }
 }

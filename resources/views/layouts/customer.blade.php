@@ -201,8 +201,8 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="bi bi-clipboard2-check me-2 text-muted"></i> Phiếu sửa chữa
+                                        <a class="dropdown-item" href="{{ route('customer.repair-orders.index') }}">
+                                            <i class="bi bi-clipboard2-check me-2 text-primary"></i> Phiếu sửa chữa
                                         </a>
                                     </li>
                                     <li>

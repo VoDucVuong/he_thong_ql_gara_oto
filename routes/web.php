@@ -62,6 +62,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/vehicles/{id}/restore', [\App\Http\Controllers\Admin\VehicleController::class, 'restore'])->name('vehicles.restore');
     Route::get('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Admin\VehicleController::class, 'transferOwnerForm'])->name('vehicles.transfer-owner.form');
     Route::post('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Admin\VehicleController::class, 'transferOwner'])->name('vehicles.transfer-owner');
+
+    // Quản lý phiếu sửa chữa (repair orders)
+    Route::get('/repair-orders', [\App\Http\Controllers\Admin\RepairOrderController::class, 'index'])->name('repair-orders.index');
+    Route::get('/repair-orders/create', [\App\Http\Controllers\Admin\RepairOrderController::class, 'create'])->name('repair-orders.create');
+    Route::post('/repair-orders', [\App\Http\Controllers\Admin\RepairOrderController::class, 'store'])->name('repair-orders.store');
+    Route::get('/repair-orders/{repair_order}', [\App\Http\Controllers\Admin\RepairOrderController::class, 'show'])->name('repair-orders.show');
+    Route::put('/repair-orders/{repair_order}', [\App\Http\Controllers\Admin\RepairOrderController::class, 'update'])->name('repair-orders.update');
+    Route::post('/repair-orders/{repair_order}/status', [\App\Http\Controllers\Admin\RepairOrderController::class, 'changeStatus'])->name('repair-orders.status');
+    Route::post('/repair-orders/{repair_order}/cancel', [\App\Http\Controllers\Admin\RepairOrderController::class, 'cancel'])->name('repair-orders.cancel');
+    Route::post('/repair-orders/{repair_order}/assign', [\App\Http\Controllers\Admin\RepairOrderController::class, 'assign'])->name('repair-orders.assign');
 });
 
 // Khu vực Nhân viên (Staff)
@@ -81,6 +91,20 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->name('staff.')->grou
     Route::get('/vehicles/{vehicle}', [\App\Http\Controllers\Staff\VehicleController::class, 'show'])->name('vehicles.show');
     Route::get('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Staff\VehicleController::class, 'transferOwnerForm'])->name('vehicles.transfer-owner.form');
     Route::post('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Staff\VehicleController::class, 'transferOwner'])->name('vehicles.transfer-owner');
+
+    // Phiếu sửa chữa & Hàng chờ tiếp nhận
+    Route::get('/queue', [\App\Http\Controllers\Staff\RepairOrderController::class, 'queue'])->name('queue.index');
+    Route::get('/intake', [\App\Http\Controllers\Staff\RepairOrderController::class, 'createIntake'])->name('intake.create');
+    Route::post('/intake', [\App\Http\Controllers\Staff\RepairOrderController::class, 'storeIntake'])->name('intake.store');
+    Route::get('/queue/{repair_order}/intake', [\App\Http\Controllers\Staff\RepairOrderController::class, 'editIntake'])->name('queue.intake');
+    Route::put('/queue/{repair_order}/intake', [\App\Http\Controllers\Staff\RepairOrderController::class, 'updateIntake'])->name('queue.intake.save');
+    Route::get('/my-orders', [\App\Http\Controllers\Staff\RepairOrderController::class, 'myOrders'])->name('my-orders.index');
+    Route::get('/repair-orders', [\App\Http\Controllers\Staff\RepairOrderController::class, 'index'])->name('repair-orders.index');
+    Route::get('/repair-orders/{repair_order}', [\App\Http\Controllers\Staff\RepairOrderController::class, 'show'])->name('repair-orders.show');
+    Route::put('/repair-orders/{repair_order}', [\App\Http\Controllers\Staff\RepairOrderController::class, 'update'])->name('repair-orders.update');
+    Route::post('/repair-orders/{repair_order}/status', [\App\Http\Controllers\Staff\RepairOrderController::class, 'changeStatus'])->name('repair-orders.status');
+    Route::post('/repair-orders/{repair_order}/cancel', [\App\Http\Controllers\Staff\RepairOrderController::class, 'cancel'])->name('repair-orders.cancel');
+    Route::post('/repair-orders/{repair_order}/claim', [\App\Http\Controllers\Staff\RepairOrderController::class, 'claim'])->name('repair-orders.claim');
 });
 
 // Khu vực Khách hàng (Customer)
@@ -92,4 +116,10 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::get('/vehicles/create', [\App\Http\Controllers\Customer\VehicleController::class, 'create'])->name('vehicles.create');
     Route::post('/vehicles', [\App\Http\Controllers\Customer\VehicleController::class, 'store'])->name('vehicles.store');
     Route::get('/vehicles/{vehicle}', [\App\Http\Controllers\Customer\VehicleController::class, 'show'])->name('vehicles.show');
+
+    // Phiếu sửa chữa & Gửi yêu cầu
+    Route::get('/repair-orders', [\App\Http\Controllers\Customer\RepairOrderController::class, 'index'])->name('repair-orders.index');
+    Route::get('/repair-orders/create', [\App\Http\Controllers\Customer\RepairOrderController::class, 'create'])->name('repair-orders.create');
+    Route::post('/repair-orders', [\App\Http\Controllers\Customer\RepairOrderController::class, 'store'])->name('repair-orders.store');
+    Route::get('/repair-orders/{repair_order}', [\App\Http\Controllers\Customer\RepairOrderController::class, 'show'])->name('repair-orders.show');
 });
