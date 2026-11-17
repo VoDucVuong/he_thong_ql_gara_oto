@@ -262,6 +262,18 @@ class DatabaseSeeder extends Seeder
             'created_at' => $now->copy()->subDays(5),
         ]);
 
+        // Giao dịch điều chỉnh kho (kiểm tra ràng buộc quantity <> 0 với số âm)
+        InventoryTransaction::create([
+            'part_id' => $partOil->id,
+            'type' => 'adjustment',
+            'quantity' => -1,
+            'reference_type' => null,
+            'reference_id' => null,
+            'note' => 'Kiểm kê định kỳ hao hụt 1 can dầu',
+            'created_by' => $admin->id,
+            'created_at' => $now->copy()->subDays(2),
+        ]);
+
         // 6. TẠO TRI THỨC AI (SYMPTOM KNOWLEDGE BASE) + SYMPTOM_SERVICES
         $kb1 = SymptomKnowledgeBase::create([
             'symptom' => 'Xe phát ra tiếng rít két két khi phanh ở bánh trước',
@@ -299,7 +311,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $kb3->services()->attach([$serviceOil->id, $serviceElectrical->id]);
 
-        // 7. TẠO PHIẾU SỬA CHỮA Ở ĐỦ 5 TRẠNG THÁI
+        // 7. TẠO PHIẾU SỬA CHỮA Ở ĐỦ 6 TRẠNG THÁI
         // Trạng thái 1: received (Đã tiếp nhận)
         $ro1 = RepairOrder::create([
             'code' => 'RO-202610-000001',
@@ -308,6 +320,9 @@ class DatabaseSeeder extends Seeder
             'technician_id' => null,
             'delivered_by_name' => 'Hoàng Văn Chung',
             'delivered_by_phone' => '0905123456',
+            'odometer_in' => 45000,
+            'fuel_level' => '1/2',
+            'condition_notes' => 'Xe trầy nhẹ cản trước, nội thất nguyên bản',
             'symptom_description' => 'Xe kêu rè rè ở taplo khi nổ máy và điều hòa không mát',
             'diagnosis' => null,
             'notes' => 'Khách cần lấy xe trong ngày',
@@ -331,6 +346,9 @@ class DatabaseSeeder extends Seeder
             'technician_id' => $staff1->id,
             'delivered_by_name' => 'Phạm Thị Bình',
             'delivered_by_phone' => '0987654321',
+            'odometer_in' => 52000,
+            'fuel_level' => '3/4',
+            'condition_notes' => 'Sơn vỏ nguyên vẹn, nội thất sạch sẽ',
             'symptom_description' => 'Phanh phát ra tiếng rít khó chịu khi dừng xe chậm',
             'diagnosis' => 'Má phanh mòn mỏng còn 2mm, đĩa phanh dơ dính cát',
             'notes' => 'Đã tháo bánh kiểm tra',
@@ -370,6 +388,9 @@ class DatabaseSeeder extends Seeder
             'technician_id' => $staff1->id,
             'delivered_by_name' => 'Lê Văn An',
             'delivered_by_phone' => '0912345678',
+            'odometer_in' => 88000,
+            'fuel_level' => '1/4',
+            'condition_notes' => 'Gầm có tiếng kêu khi qua gờ giảm tốc',
             'symptom_description' => 'Xe lắc khi đánh lái gấp',
             'diagnosis' => 'Rô-tuyn cân bằng bị rơ, chờ nhập phụ tùng chính hãng',
             'notes' => 'Dự kiến phụ tùng về chiều mai',
@@ -394,6 +415,9 @@ class DatabaseSeeder extends Seeder
             'technician_id' => $staff1->id,
             'delivered_by_name' => 'Lê Văn An',
             'delivered_by_phone' => '0912345678',
+            'odometer_in' => 40150,
+            'fuel_level' => 'F',
+            'condition_notes' => 'Xe bảo dưỡng định kỳ, ngoại quan tốt',
             'symptom_description' => 'Cần bảo dưỡng định kỳ 40.000km và thay dầu máy',
             'diagnosis' => 'Dầu máy bẩn, lọc dầu cặn, tổng thể xe hoạt động tốt',
             'notes' => 'Đã vệ sinh khoang máy sạch sẽ',
@@ -431,6 +455,7 @@ class DatabaseSeeder extends Seeder
             'invoice_number' => 'INV-202610-000001',
             'subtotal' => $subtotalRo4,
             'discount' => 0,
+            'tax_rate' => 0,
             'tax' => 0,
             'total' => $subtotalRo4,
             'status' => 'unpaid',
@@ -453,6 +478,9 @@ class DatabaseSeeder extends Seeder
             'technician_id' => $staff1->id,
             'delivered_by_name' => 'Lê Văn An',
             'delivered_by_phone' => '0912345678',
+            'odometer_in' => 38500,
+            'fuel_level' => '1/2',
+            'condition_notes' => 'Xe không trầy xước, kính lái trong',
             'symptom_description' => 'Điều hòa cabin kém lạnh trong ngày nắng',
             'diagnosis' => 'Lọc gió bám bụi nặng, hao hụt lượng gas làm lạnh',
             'notes' => 'Xe làm lạnh sâu 7 độ C sau khi nạp gas',
@@ -483,6 +511,7 @@ class DatabaseSeeder extends Seeder
             'invoice_number' => 'INV-202610-000002',
             'subtotal' => $subtotalRo5,
             'discount' => 80000, // giảm 80k tri ân
+            'tax_rate' => 0,
             'tax' => 0,
             'total' => 1000000, // 1 triệu tròn
             'status' => 'paid',
@@ -509,6 +538,43 @@ class DatabaseSeeder extends Seeder
             'changed_by' => $staff2->id,
             'note' => 'Khách thanh toán chuyển khoản và nhận bàn giao xe',
             'created_at' => $now->copy()->subDays(3)->addHours(2),
+        ]);
+
+        // Trạng thái 6: cancelled (Đã hủy phiếu, có cancel_reason và cancelled_at)
+        $ro6 = RepairOrder::create([
+            'code' => 'RO-202610-000006',
+            'vehicle_id' => $vehicle2->id,
+            'customer_id' => $customer2->id,
+            'technician_id' => $staff2->id,
+            'delivered_by_name' => 'Phạm Thị Bình',
+            'delivered_by_phone' => '0987654321',
+            'odometer_in' => 52100,
+            'fuel_level' => 'E',
+            'condition_notes' => 'Đèn hậu vỡ nhẹ góc trái',
+            'symptom_description' => 'Khách yêu cầu sơn lại cản trước và kiểm tra tiếng kêu thước lái',
+            'diagnosis' => 'Cản trước vỡ ngàm cần thay mới, thước lái rơ bạc',
+            'notes' => 'Báo giá phụ tùng thay mới cho khách',
+            'cancel_reason' => 'Khách hàng không đồng ý chi phí thay phụ tùng mới, xin nhận lại xe để cân nhắc',
+            'status' => 'cancelled',
+            'received_at' => $now->copy()->subDays(5),
+            'started_at' => $now->copy()->subDays(5)->addHour(),
+            'cancelled_at' => $now->copy()->subDays(4),
+        ]);
+        RepairOrderStatusHistory::create([
+            'repair_order_id' => $ro6->id,
+            'from_status' => null,
+            'to_status' => 'received',
+            'changed_by' => $staff2->id,
+            'note' => 'Tiếp nhận xe tại quầy',
+            'created_at' => $now->copy()->subDays(5),
+        ]);
+        RepairOrderStatusHistory::create([
+            'repair_order_id' => $ro6->id,
+            'from_status' => 'received',
+            'to_status' => 'cancelled',
+            'changed_by' => $staff2->id,
+            'note' => 'Khách hủy phiếu do không đồng ý chi phí phụ tùng thay mới',
+            'created_at' => $now->copy()->subDays(4),
         ]);
 
         // 8. TẠO DEMO AI CONSULTATION & NOTIFICATION

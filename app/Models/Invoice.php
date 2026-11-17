@@ -16,6 +16,7 @@ class Invoice extends Model
         'invoice_number',
         'subtotal',
         'discount',
+        'tax_rate',
         'tax',
         'total',
         'status',
@@ -27,6 +28,7 @@ class Invoice extends Model
         return [
             'subtotal' => 'decimal:2',
             'discount' => 'decimal:2',
+            'tax_rate' => 'decimal:2',
             'tax' => 'decimal:2',
             'total' => 'decimal:2',
             'issued_at' => 'datetime',

@@ -19,23 +19,30 @@ class RepairOrder extends Model
         'technician_id',
         'delivered_by_name',
         'delivered_by_phone',
+        'odometer_in',
+        'fuel_level',
+        'condition_notes',
         'symptom_description',
         'diagnosis',
         'notes',
+        'cancel_reason',
         'status',
         'received_at',
         'started_at',
         'completed_at',
         'delivered_at',
+        'cancelled_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'odometer_in' => 'integer',
             'received_at' => 'datetime',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
