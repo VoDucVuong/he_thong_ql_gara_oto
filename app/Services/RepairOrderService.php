@@ -18,7 +18,8 @@ class RepairOrderService
 {
     public function __construct(
         protected CodeGeneratorService $codeGenerator,
-        protected InventoryService $inventoryService
+        protected InventoryService $inventoryService,
+        protected InvoiceService $invoiceService
     ) {}
 
     /**
@@ -322,6 +323,10 @@ class RepairOrderService
                 if ($currentStatus !== 'completed') {
                     throw new DomainException("Chỉ có thể bàn giao xe khi phiếu đã ở trạng thái 'Đã sửa xong'.");
                 }
+                $invoice = $order->invoice()->first();
+                if (!$invoice || $invoice->status !== 'paid') {
+                    throw new DomainException('Hóa đơn chưa được thanh toán đủ. Không thể bàn giao xe');
+                }
                 $updatePayload['delivered_at'] = $now;
                 break;
 
@@ -349,6 +354,11 @@ class RepairOrderService
 
             $order->update($updatePayload);
 
+            // Khi hoàn tất sửa chữa: tự động tạo hóa đơn trong cùng transaction nếu chưa có
+            if ($toStatus === 'completed') {
+                $this->invoiceService->createForRepairOrder($order);
+            }
+
             $historyNote = $note;
             if ($toStatus === 'cancelled') {
                 $historyNote = 'Hủy phiếu: ' . trim((string) $cancelReason);
@@ -372,7 +382,7 @@ class RepairOrderService
                 'created_at' => $now,
             ]);
 
-            return $order->fresh(['statusHistories', 'technician', 'vehicle', 'customer']);
+            return $order->fresh(['statusHistories', 'technician', 'vehicle', 'customer', 'invoice']);
         });
     }
 

@@ -69,7 +69,7 @@ return [
             'icon' => 'bi-receipt',
             'route' => 'admin.invoices.index',
             'roles' => ['admin'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Tri thức AI',
@@ -141,7 +141,7 @@ return [
             'icon' => 'bi-cash-coin',
             'route' => 'staff.invoices.index',
             'roles' => ['staff'],
-            'enabled' => false,
+            'enabled' => true,
         ],
     ],
 ];

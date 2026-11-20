@@ -38,4 +38,23 @@ class Payment extends Model
     {
         return $this->belongsTo(User::class, 'received_by');
     }
+
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'cash'          => 'Tiền mặt',
+            'bank_transfer' => 'Chuyển khoản',
+            default         => $this->payment_method,
+        };
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'success' => 'Thành công',
+            'pending' => 'Chờ xử lý',
+            'failed'  => 'Thất bại',
+            default   => $this->status,
+        };
+    }
 }

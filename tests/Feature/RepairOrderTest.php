@@ -283,6 +283,11 @@ class RepairOrderTest extends TestCase
         $this->assertEquals('completed', $order->fresh()->status);
         $this->assertNotNull($order->fresh()->completed_at);
 
+        // Thanh toán hóa đơn trước khi bàn giao xe (Phase 8 rule)
+        $invoice = $order->fresh()->invoice;
+        $this->assertNotNull($invoice);
+        app(\App\Services\InvoiceService::class)->processPayment($invoice, ['payment_method' => 'cash'], $this->staff1);
+
         // 5. completed -> delivered
         $this->service->changeStatus($order, 'delivered', $this->staff1);
         $this->assertEquals('delivered', $order->fresh()->status);

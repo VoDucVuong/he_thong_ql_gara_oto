@@ -99,6 +99,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/repair-orders/{repair_order}/services/{order_service}', [\App\Http\Controllers\Admin\RepairOrderController::class, 'removeService'])->name('repair-orders.services.remove');
     Route::post('/repair-orders/{repair_order}/parts', [\App\Http\Controllers\Admin\RepairOrderController::class, 'addPart'])->name('repair-orders.parts.add');
     Route::delete('/repair-orders/{repair_order}/parts/{order_part}', [\App\Http\Controllers\Admin\RepairOrderController::class, 'removePart'])->name('repair-orders.parts.remove');
+
+    // Quản lý hóa đơn và thanh toán
+    Route::get('/invoices', [\App\Http\Controllers\Admin\InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/{invoice}', [\App\Http\Controllers\Admin\InvoiceController::class, 'show'])->name('invoices.show');
+    Route::put('/invoices/{invoice}', [\App\Http\Controllers\Admin\InvoiceController::class, 'update'])->name('invoices.update');
+    Route::post('/invoices/{invoice}/pay', [\App\Http\Controllers\Admin\InvoiceController::class, 'pay'])->name('invoices.pay');
+    Route::get('/invoices/{invoice}/print', [\App\Http\Controllers\Admin\InvoiceController::class, 'print'])->name('invoices.print');
 });
 
 // Khu vực Nhân viên (Staff)
@@ -139,6 +146,12 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->name('staff.')->grou
     Route::delete('/repair-orders/{repair_order}/services/{order_service}', [\App\Http\Controllers\Staff\RepairOrderController::class, 'removeService'])->name('repair-orders.services.remove');
     Route::post('/repair-orders/{repair_order}/parts', [\App\Http\Controllers\Staff\RepairOrderController::class, 'addPart'])->name('repair-orders.parts.add');
     Route::delete('/repair-orders/{repair_order}/parts/{order_part}', [\App\Http\Controllers\Staff\RepairOrderController::class, 'removePart'])->name('repair-orders.parts.remove');
+
+    // Hóa đơn & thanh toán
+    Route::get('/invoices', [\App\Http\Controllers\Staff\InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/{invoice}', [\App\Http\Controllers\Staff\InvoiceController::class, 'show'])->name('invoices.show');
+    Route::post('/invoices/{invoice}/pay', [\App\Http\Controllers\Staff\InvoiceController::class, 'pay'])->name('invoices.pay');
+    Route::get('/invoices/{invoice}/print', [\App\Http\Controllers\Staff\InvoiceController::class, 'print'])->name('invoices.print');
 });
 
 // Khu vực Khách hàng (Customer)
@@ -156,4 +169,8 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::get('/repair-orders/create', [\App\Http\Controllers\Customer\RepairOrderController::class, 'create'])->name('repair-orders.create');
     Route::post('/repair-orders', [\App\Http\Controllers\Customer\RepairOrderController::class, 'store'])->name('repair-orders.store');
     Route::get('/repair-orders/{repair_order}', [\App\Http\Controllers\Customer\RepairOrderController::class, 'show'])->name('repair-orders.show');
+
+    // Hóa đơn của khách hàng
+    Route::get('/invoices/{invoice}', [\App\Http\Controllers\Customer\InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}/print', [\App\Http\Controllers\Customer\InvoiceController::class, 'print'])->name('invoices.print');
 });

@@ -126,6 +126,36 @@
                 </div>
             </div>
 
+            @if($repairOrder->invoice)
+                {{-- Hóa đơn thanh toán --}}
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-receipt me-2"></i>Hóa đơn thanh toán</h6>
+                        <span class="badge {{ $repairOrder->invoice->statusBadgeClass() }}">
+                            {{ $repairOrder->invoice->statusLabel() }}
+                        </span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Mã hóa đơn:</span>
+                            <span class="font-monospace fw-bold">{{ $repairOrder->invoice->invoice_number }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Tổng chi phí:</span>
+                            <span class="font-monospace fw-bold fs-6 text-primary">{{ number_format($repairOrder->invoice->total, 0, ',', '.') }} đ</span>
+                        </div>
+                        <div class="d-grid gap-2 mt-3">
+                            <a href="{{ route('customer.invoices.show', $repairOrder->invoice) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i>Xem chi tiết hóa đơn
+                            </a>
+                            <a href="{{ route('customer.invoices.print', $repairOrder->invoice) }}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                <i class="bi bi-printer me-1"></i>In hóa đơn
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             {{-- Thông tin mốc thời gian --}}
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-header bg-white py-3">

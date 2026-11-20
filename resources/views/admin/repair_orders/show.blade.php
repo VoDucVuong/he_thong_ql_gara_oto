@@ -56,14 +56,20 @@
 
             {{-- Bàn giao xe --}}
             @if($repairOrder->status === 'completed')
-                <form method="POST" action="{{ route('admin.repair-orders.status', $repairOrder) }}" class="d-inline"
-                      onsubmit="return confirm('Xác nhận bàn giao xe cho khách hàng?')">
-                    @csrf
-                    <input type="hidden" name="status" value="delivered">
-                    <button type="submit" class="btn btn-dark btn-sm fw-semibold shadow-sm">
-                        <i class="bi bi-box-arrow-right me-1"></i>Bàn giao xe
+                @if($repairOrder->invoice && $repairOrder->invoice->isPaid())
+                    <form method="POST" action="{{ route('admin.repair-orders.status', $repairOrder) }}" class="d-inline"
+                          onsubmit="return confirm('Xác nhận bàn giao xe cho khách hàng?')">
+                        @csrf
+                        <input type="hidden" name="status" value="delivered">
+                        <button type="submit" class="btn btn-dark btn-sm fw-semibold shadow-sm">
+                            <i class="bi bi-box-arrow-right me-1"></i>Bàn giao xe
+                        </button>
+                    </form>
+                @else
+                    <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm" disabled title="Hóa đơn chưa được thanh toán đủ. Không thể bàn giao xe">
+                        <i class="bi bi-lock me-1"></i>Bàn giao xe (Chưa thanh toán)
                     </button>
-                </form>
+                @endif
             @endif
 
             {{-- Hủy phiếu (chỉ khi chưa hoàn tất / bàn giao) --}}
@@ -238,27 +244,75 @@
             </div>
         </div>
 
-        {{-- Tóm tắt chi phí dự kiến --}}
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white py-3">
-                <h6 class="fw-bold mb-0"><i class="bi bi-cash-stack text-success me-2"></i>Chi phí tạm tính</h6>
+        {{-- Tóm tắt chi phí dự kiến / Hóa đơn --}}
+        @if($repairOrder->invoice)
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-receipt me-2"></i>Hóa đơn thanh toán</h6>
+                    <span class="badge {{ $repairOrder->invoice->statusBadgeClass() }}">
+                        {{ $repairOrder->invoice->statusLabel() }}
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Mã hóa đơn:</span>
+                        <a href="{{ route('admin.invoices.show', $repairOrder->invoice) }}" class="font-monospace fw-bold text-decoration-none">
+                            {{ $repairOrder->invoice->invoice_number }}
+                        </a>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Tiền dịch vụ & phụ tùng:</span>
+                        <span class="font-monospace">{{ number_format($repairOrder->invoice->subtotal, 0, ',', '.') }} đ</span>
+                    </div>
+                    @if($repairOrder->invoice->discount > 0)
+                        <div class="d-flex justify-content-between mb-2 small text-danger">
+                            <span>Chiết khấu:</span>
+                            <span class="font-monospace">-{{ number_format($repairOrder->invoice->discount, 0, ',', '.') }} đ</span>
+                        </div>
+                    @endif
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Thuế VAT ({{ $repairOrder->invoice->tax_rate }}%):</span>
+                        <span class="font-monospace">{{ number_format($repairOrder->invoice->tax, 0, ',', '.') }} đ</span>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-dark">Tổng thanh toán:</span>
+                        <span class="fs-5 fw-bold text-primary font-monospace">{{ number_format($repairOrder->invoice->total, 0, ',', '.') }} đ</span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('admin.invoices.show', $repairOrder->invoice) }}" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-eye me-1"></i>Chi tiết HĐ
+                        </a>
+                        <a href="{{ route('admin.invoices.print', $repairOrder->invoice) }}" class="btn btn-outline-secondary btn-sm" target="_blank" title="In">
+                            <i class="bi bi-printer"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Tiền dịch vụ:</span>
-                    <strong class="font-monospace">{{ number_format($repairOrder->totalServicesPrice(), 0, ',', '.') }} đ</strong>
+        @else
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-cash-stack text-success me-2"></i>Chi phí tạm tính</h6>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Tiền phụ tùng:</span>
-                    <strong class="font-monospace">{{ number_format($repairOrder->totalPartsPrice(), 0, ',', '.') }} đ</strong>
-                </div>
-                <hr class="my-2">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="fw-bold text-dark">Tổng tạm tính:</span>
-                    <span class="fs-5 fw-bold text-primary font-monospace">{{ number_format($repairOrder->estimatedTotal(), 0, ',', '.') }} đ</span>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tiền dịch vụ:</span>
+                        <strong class="font-monospace">{{ number_format($repairOrder->totalServicesPrice(), 0, ',', '.') }} đ</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tiền phụ tùng:</span>
+                        <strong class="font-monospace">{{ number_format($repairOrder->totalPartsPrice(), 0, ',', '.') }} đ</strong>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-dark">Tổng tạm tính:</span>
+                        <span class="fs-5 fw-bold text-primary font-monospace">{{ number_format($repairOrder->estimatedTotal(), 0, ',', '.') }} đ</span>
+                    </div>
+                    <div class="text-muted small mt-2">Hóa đơn chính thức sẽ được tạo tự động khi hoàn tất sửa chữa.</div>
                 </div>
             </div>
-        </div>
+        @endif
     </div>
 
     {{-- Hạng mục Dịch vụ & Phụ tùng --}}
