@@ -3,8 +3,12 @@
 namespace App\Services;
 
 use App\Models\Customer;
+use App\Models\Part;
 use App\Models\RepairOrder;
+use App\Models\RepairOrderPart;
+use App\Models\RepairOrderService as OrderServiceModel;
 use App\Models\RepairOrderStatusHistory;
+use App\Models\Service;
 use App\Models\User;
 use App\Models\Vehicle;
 use DomainException;
@@ -13,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 class RepairOrderService
 {
     public function __construct(
-        protected CodeGeneratorService $codeGenerator
+        protected CodeGeneratorService $codeGenerator,
+        protected InventoryService $inventoryService
     ) {}
 
     /**
@@ -306,6 +311,10 @@ class RepairOrderService
                 if (!$user->isAdmin() && $order->technician_id !== $user->id) {
                     throw new DomainException('Chỉ kỹ thuật viên phụ trách hoặc Quản trị viên mới được đánh dấu hoàn tất phiếu.');
                 }
+                // Chặn chuyển completed nếu phiếu chưa có dịch vụ hoặc phụ tùng
+                if ($order->orderServices()->count() === 0 && $order->orderParts()->count() === 0) {
+                    throw new DomainException('Không thể hoàn tất: Phiếu phải có ít nhất một dịch vụ hoặc phụ tùng.');
+                }
                 $updatePayload['completed_at'] = $now;
                 break;
 
@@ -326,7 +335,6 @@ class RepairOrderService
                 }
                 $updatePayload['cancel_reason'] = trim($cancelReason);
                 $updatePayload['cancelled_at'] = $now;
-                // TODO (Phase 7): Gọi InventoryService để hoàn lại phụ tùng nếu có
                 break;
 
             default:
@@ -334,6 +342,11 @@ class RepairOrderService
         }
 
         return DB::transaction(function () use ($order, $currentStatus, $toStatus, $updatePayload, $user, $note, $cancelReason, $now) {
+            // Khi hủy phiếu: hoàn lại toàn bộ phụ tùng vào kho qua adjustment
+            if ($toStatus === 'cancelled') {
+                $this->inventoryService->returnAllPartsForCancelledOrder($order, $user->id, (string) $cancelReason);
+            }
+
             $order->update($updatePayload);
 
             $historyNote = $note;
@@ -361,5 +374,86 @@ class RepairOrderService
 
             return $order->fresh(['statusHistories', 'technician', 'vehicle', 'customer']);
         });
+    }
+
+    /**
+     * Thêm dịch vụ vào phiếu sửa chữa (chỉ khi in_progress và được gán/admin)
+     */
+    public function addService(RepairOrder $order, int $serviceId, int $quantity, ?string $notes, User $user): OrderServiceModel
+    {
+        if ($order->status !== 'in_progress') {
+            throw new DomainException("Chỉ được phép thêm dịch vụ khi phiếu đang ở trạng thái 'Đang sửa chữa'.");
+        }
+
+        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+            throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
+        }
+
+        if ($quantity <= 0) {
+            throw new DomainException('Số lượng dịch vụ phải lớn hơn 0.');
+        }
+
+        $service = Service::active()->findOrFail($serviceId);
+
+        return OrderServiceModel::create([
+            'repair_order_id' => $order->id,
+            'service_id'      => $service->id,
+            'quantity'        => $quantity,
+            'unit_price'      => $service->price,
+            'subtotal'        => $quantity * $service->price,
+            'notes'           => !empty($notes) ? trim($notes) : null,
+        ]);
+    }
+
+    /**
+     * Xóa dịch vụ khỏi phiếu sửa chữa (chỉ khi in_progress và được gán/admin)
+     */
+    public function removeService(RepairOrder $order, int $orderServiceId, User $user): void
+    {
+        if ($order->status !== 'in_progress') {
+            throw new DomainException("Chỉ được phép xóa dịch vụ khi phiếu đang ở trạng thái 'Đang sửa chữa'.");
+        }
+
+        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+            throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
+        }
+
+        $orderService = OrderServiceModel::where('repair_order_id', $order->id)
+            ->where('id', $orderServiceId)
+            ->firstOrFail();
+
+        $orderService->delete();
+    }
+
+    /**
+     * Thêm phụ tùng vào phiếu sửa chữa (chỉ khi in_progress và được gán/admin)
+     */
+    public function addPart(RepairOrder $order, int $partId, int $quantity, User $user): RepairOrderPart
+    {
+        if ($order->status !== 'in_progress') {
+            throw new DomainException("Chỉ được phép thêm phụ tùng khi phiếu đang ở trạng thái 'Đang sửa chữa'.");
+        }
+
+        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+            throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
+        }
+
+        return $this->inventoryService->exportToRepairOrder($order, $partId, $quantity, $user->id);
+    }
+
+    /**
+     * Xóa phụ tùng khỏi phiếu sửa chữa (chỉ khi in_progress và được gán/admin)
+     */
+    public function removePart(RepairOrder $order, int $orderPartId, User $user, ?string $reason = null): void
+    {
+        if ($order->status !== 'in_progress') {
+            throw new DomainException('Chỉ được phép xóa phụ tùng khi phiếu đang ở trạng thái Đang sửa.');
+        }
+
+        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+            throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
+        }
+
+        $this->inventoryService->returnFromRepairOrder($order, $orderPartId, $user->id, $reason);
     }
 }

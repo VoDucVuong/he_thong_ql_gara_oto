@@ -63,6 +63,29 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Admin\VehicleController::class, 'transferOwnerForm'])->name('vehicles.transfer-owner.form');
     Route::post('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Admin\VehicleController::class, 'transferOwner'])->name('vehicles.transfer-owner');
 
+    // Quản lý dịch vụ
+    Route::get('/services', [\App\Http\Controllers\Admin\ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/create', [\App\Http\Controllers\Admin\ServiceController::class, 'create'])->name('services.create');
+    Route::post('/services', [\App\Http\Controllers\Admin\ServiceController::class, 'store'])->name('services.store');
+    Route::get('/services/{service}/edit', [\App\Http\Controllers\Admin\ServiceController::class, 'edit'])->name('services.edit');
+    Route::put('/services/{service}', [\App\Http\Controllers\Admin\ServiceController::class, 'update'])->name('services.update');
+    Route::delete('/services/{service}', [\App\Http\Controllers\Admin\ServiceController::class, 'destroy'])->name('services.destroy');
+    Route::post('/services/{id}/restore', [\App\Http\Controllers\Admin\ServiceController::class, 'restore'])->name('services.restore');
+
+    // Quản lý phụ tùng
+    Route::get('/parts', [\App\Http\Controllers\Admin\PartController::class, 'index'])->name('parts.index');
+    Route::get('/parts/create', [\App\Http\Controllers\Admin\PartController::class, 'create'])->name('parts.create');
+    Route::post('/parts', [\App\Http\Controllers\Admin\PartController::class, 'store'])->name('parts.store');
+    Route::get('/parts/{part}/edit', [\App\Http\Controllers\Admin\PartController::class, 'edit'])->name('parts.edit');
+    Route::put('/parts/{part}', [\App\Http\Controllers\Admin\PartController::class, 'update'])->name('parts.update');
+    Route::delete('/parts/{part}', [\App\Http\Controllers\Admin\PartController::class, 'destroy'])->name('parts.destroy');
+    Route::post('/parts/{id}/restore', [\App\Http\Controllers\Admin\PartController::class, 'restore'])->name('parts.restore');
+
+    // Quản lý kho
+    Route::get('/inventory', [\App\Http\Controllers\Admin\InventoryController::class, 'index'])->name('inventory.index');
+    Route::post('/inventory/import', [\App\Http\Controllers\Admin\InventoryController::class, 'import'])->name('inventory.import');
+    Route::post('/inventory/adjust', [\App\Http\Controllers\Admin\InventoryController::class, 'adjust'])->name('inventory.adjust');
+
     // Quản lý phiếu sửa chữa (repair orders)
     Route::get('/repair-orders', [\App\Http\Controllers\Admin\RepairOrderController::class, 'index'])->name('repair-orders.index');
     Route::get('/repair-orders/create', [\App\Http\Controllers\Admin\RepairOrderController::class, 'create'])->name('repair-orders.create');
@@ -72,6 +95,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/repair-orders/{repair_order}/status', [\App\Http\Controllers\Admin\RepairOrderController::class, 'changeStatus'])->name('repair-orders.status');
     Route::post('/repair-orders/{repair_order}/cancel', [\App\Http\Controllers\Admin\RepairOrderController::class, 'cancel'])->name('repair-orders.cancel');
     Route::post('/repair-orders/{repair_order}/assign', [\App\Http\Controllers\Admin\RepairOrderController::class, 'assign'])->name('repair-orders.assign');
+    Route::post('/repair-orders/{repair_order}/services', [\App\Http\Controllers\Admin\RepairOrderController::class, 'addService'])->name('repair-orders.services.add');
+    Route::delete('/repair-orders/{repair_order}/services/{order_service}', [\App\Http\Controllers\Admin\RepairOrderController::class, 'removeService'])->name('repair-orders.services.remove');
+    Route::post('/repair-orders/{repair_order}/parts', [\App\Http\Controllers\Admin\RepairOrderController::class, 'addPart'])->name('repair-orders.parts.add');
+    Route::delete('/repair-orders/{repair_order}/parts/{order_part}', [\App\Http\Controllers\Admin\RepairOrderController::class, 'removePart'])->name('repair-orders.parts.remove');
 });
 
 // Khu vực Nhân viên (Staff)
@@ -92,6 +119,9 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->name('staff.')->grou
     Route::get('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Staff\VehicleController::class, 'transferOwnerForm'])->name('vehicles.transfer-owner.form');
     Route::post('/vehicles/{vehicle}/transfer-owner', [\App\Http\Controllers\Staff\VehicleController::class, 'transferOwner'])->name('vehicles.transfer-owner');
 
+    // Danh mục dịch vụ và phụ tùng (tra cứu)
+    Route::get('/services-parts', [\App\Http\Controllers\Staff\CatalogController::class, 'index'])->name('services-parts.index');
+
     // Phiếu sửa chữa & Hàng chờ tiếp nhận
     Route::get('/queue', [\App\Http\Controllers\Staff\RepairOrderController::class, 'queue'])->name('queue.index');
     Route::get('/intake', [\App\Http\Controllers\Staff\RepairOrderController::class, 'createIntake'])->name('intake.create');
@@ -105,6 +135,10 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->name('staff.')->grou
     Route::post('/repair-orders/{repair_order}/status', [\App\Http\Controllers\Staff\RepairOrderController::class, 'changeStatus'])->name('repair-orders.status');
     Route::post('/repair-orders/{repair_order}/cancel', [\App\Http\Controllers\Staff\RepairOrderController::class, 'cancel'])->name('repair-orders.cancel');
     Route::post('/repair-orders/{repair_order}/claim', [\App\Http\Controllers\Staff\RepairOrderController::class, 'claim'])->name('repair-orders.claim');
+    Route::post('/repair-orders/{repair_order}/services', [\App\Http\Controllers\Staff\RepairOrderController::class, 'addService'])->name('repair-orders.services.add');
+    Route::delete('/repair-orders/{repair_order}/services/{order_service}', [\App\Http\Controllers\Staff\RepairOrderController::class, 'removeService'])->name('repair-orders.services.remove');
+    Route::post('/repair-orders/{repair_order}/parts', [\App\Http\Controllers\Staff\RepairOrderController::class, 'addPart'])->name('repair-orders.parts.add');
+    Route::delete('/repair-orders/{repair_order}/parts/{order_part}', [\App\Http\Controllers\Staff\RepairOrderController::class, 'removePart'])->name('repair-orders.parts.remove');
 });
 
 // Khu vực Khách hàng (Customer)

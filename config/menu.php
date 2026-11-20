@@ -48,21 +48,21 @@ return [
             'icon' => 'bi-wrench-adjustable',
             'route' => 'admin.services.index',
             'roles' => ['admin'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Phụ tùng',
             'icon' => 'bi-gear-wide-connected',
             'route' => 'admin.parts.index',
             'roles' => ['admin'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Kho',
             'icon' => 'bi-box-seam',
             'route' => 'admin.inventory.index',
             'roles' => ['admin'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Hóa đơn',
@@ -134,7 +134,7 @@ return [
             'icon' => 'bi-tools',
             'route' => 'staff.services-parts.index',
             'roles' => ['staff'],
-            'enabled' => false,
+            'enabled' => true,
         ],
         [
             'name' => 'Hóa đơn và thanh toán',

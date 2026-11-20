@@ -42,4 +42,12 @@ class Service extends Model
             'symptom_knowledge_base_id'
         )->withTimestamps();
     }
+
+    /**
+     * Scope: Lọc dịch vụ đang hoạt động
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
 }

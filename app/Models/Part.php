@@ -41,4 +41,28 @@ class Part extends Model
     {
         return $this->hasMany(InventoryTransaction::class);
     }
+
+    /**
+     * Kiểm tra tồn kho có ở mức thấp (cần nhập thêm)
+     */
+    public function isLowStock(): bool
+    {
+        return $this->stock_quantity <= $this->minimum_stock;
+    }
+
+    /**
+     * Scope: Lọc phụ tùng đang hoạt động
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    /**
+     * Scope: Lọc phụ tùng có tồn kho thấp
+     */
+    public function scopeLowStock($query)
+    {
+        return $query->whereColumn('stock_quantity', '<=', 'minimum_stock');
+    }
 }

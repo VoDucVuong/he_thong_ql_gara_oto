@@ -274,6 +274,10 @@ class RepairOrderTest extends TestCase
         $this->service->changeStatus($order, 'in_progress', $this->staff1, 'Phụ tùng đã về');
         $this->assertEquals('in_progress', $order->fresh()->status);
 
+        // Thêm dịch vụ vào phiếu trước khi hoàn tất (Phase 7 rule)
+        $serviceItem = \App\Models\Service::factory()->create(['price' => 200000]);
+        $this->service->addService($order, $serviceItem->id, 1, 'Thay nhớt định kỳ', $this->staff1);
+
         // 4. in_progress -> completed
         $this->service->changeStatus($order, 'completed', $this->staff1);
         $this->assertEquals('completed', $order->fresh()->status);

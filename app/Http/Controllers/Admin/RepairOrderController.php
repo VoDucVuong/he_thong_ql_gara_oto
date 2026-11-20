@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AddOrderPartRequest;
+use App\Http\Requests\AddOrderServiceRequest;
 use App\Http\Requests\ChangeRepairOrderStatusRequest;
 use App\Http\Requests\Staff\StoreIntakeRequest;
 use App\Http\Requests\UpdateRepairOrderDetailsRequest;
 use App\Models\Customer;
+use App\Models\Part;
 use App\Models\RepairOrder;
+use App\Models\Service;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\RepairOrderService;
@@ -109,8 +113,10 @@ class RepairOrderController extends Controller
         ]);
 
         $technicians = User::whereIn('role', ['staff', 'admin'])->where('status', 'active')->get();
+        $availableServices = Service::active()->orderBy('name')->get();
+        $availableParts = Part::active()->orderBy('name')->get();
 
-        return view('admin.repair_orders.show', compact('repairOrder', 'technicians'));
+        return view('admin.repair_orders.show', compact('repairOrder', 'technicians', 'availableServices', 'availableParts'));
     }
 
     /**
@@ -188,6 +194,72 @@ class RepairOrderController extends Controller
             $this->repairOrderService->assignTechnician($repairOrder, (int) $request->technician_id, auth()->user());
             return redirect()->route('admin.repair-orders.show', $repairOrder)
                 ->with('success', 'Đã phân công kỹ thuật viên phụ trách thành công.');
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Thêm dịch vụ vào phiếu
+     */
+    public function addService(AddOrderServiceRequest $request, RepairOrder $repairOrder): RedirectResponse
+    {
+        try {
+            $this->repairOrderService->addService(
+                $repairOrder,
+                (int) $request->service_id,
+                (int) $request->quantity,
+                $request->notes,
+                auth()->user()
+            );
+
+            return back()->with('success', 'Đã thêm dịch vụ vào phiếu sửa chữa.');
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Xóa dịch vụ khỏi phiếu
+     */
+    public function removeService(RepairOrder $repairOrder, int $orderServiceId): RedirectResponse
+    {
+        try {
+            $this->repairOrderService->removeService($repairOrder, $orderServiceId, auth()->user());
+            return back()->with('success', 'Đã xóa dịch vụ khỏi phiếu sửa chữa.');
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Thêm phụ tùng vào phiếu (xuất kho)
+     */
+    public function addPart(AddOrderPartRequest $request, RepairOrder $repairOrder): RedirectResponse
+    {
+        try {
+            $this->repairOrderService->addPart(
+                $repairOrder,
+                (int) $request->part_id,
+                (int) $request->quantity,
+                auth()->user()
+            );
+
+            return back()->with('success', 'Đã xuất phụ tùng vào phiếu sửa chữa thành công.');
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Xóa phụ tùng khỏi phiếu (hoàn kho)
+     */
+    public function removePart(Request $request, RepairOrder $repairOrder, int $orderPartId): RedirectResponse
+    {
+        try {
+            $reason = $request->input('reason', 'Xóa khỏi phiếu sửa chữa');
+            $this->repairOrderService->removePart($repairOrder, $orderPartId, auth()->user(), $reason);
+            return back()->with('success', 'Đã xóa phụ tùng và hoàn lại tồn kho thành công.');
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }

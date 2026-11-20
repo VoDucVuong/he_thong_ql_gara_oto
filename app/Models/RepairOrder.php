@@ -170,4 +170,36 @@ class RepairOrder extends Model
     {
         return $query->where('technician_id', $technicianId);
     }
+
+    /**
+     * Kiểm tra phiếu đã có ít nhất 1 dịch vụ hoặc 1 phụ tùng
+     */
+    public function hasServicesOrParts(): bool
+    {
+        return $this->orderServices()->exists() || $this->orderParts()->exists();
+    }
+
+    /**
+     * Tổng tiền công dịch vụ tạm tính
+     */
+    public function totalServicesPrice(): float
+    {
+        return (float) $this->orderServices()->sum('subtotal');
+    }
+
+    /**
+     * Tổng tiền phụ tùng tạm tính
+     */
+    public function totalPartsPrice(): float
+    {
+        return (float) $this->orderParts()->sum('subtotal');
+    }
+
+    /**
+     * Tổng chi phí dự kiến (dịch vụ + phụ tùng)
+     */
+    public function estimatedTotal(): float
+    {
+        return $this->totalServicesPrice() + $this->totalPartsPrice();
+    }
 }
