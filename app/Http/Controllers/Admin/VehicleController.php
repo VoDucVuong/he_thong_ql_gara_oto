@@ -23,10 +23,10 @@ class VehicleController extends Controller
     {
         $this->authorize('viewAny', Vehicle::class);
 
-        $search   = $request->input('search');
-        $tab      = $request->input('tab', 'active');
+        $search = $request->input('search');
+        $tab = $request->input('tab', 'active');
         $vehicles = $this->vehicleService->getList(15, $search, $tab);
-        $counts   = $this->vehicleService->getCounts($search);
+        $counts = $this->vehicleService->getCounts($search);
 
         return view('admin.vehicles.index', compact('vehicles', 'search', 'tab', 'counts'));
     }
@@ -35,7 +35,7 @@ class VehicleController extends Controller
     {
         $this->authorize('create', Vehicle::class);
 
-        $customers   = Customer::orderBy('name')->get(['id', 'name', 'code', 'phone']);
+        $customers = Customer::orderBy('name')->get(['id', 'name', 'code', 'phone']);
         $preselected = $request->input('customer_id');
 
         return view('admin.vehicles.create', compact('customers', 'preselected'));
@@ -56,7 +56,7 @@ class VehicleController extends Controller
         $this->authorize('view', $vehicle);
 
         $backCustomerId = $request->input('customer');
-        $backCustomer   = $backCustomerId ? Customer::find($backCustomerId) : null;
+        $backCustomer = $backCustomerId ? Customer::find($backCustomerId) : null;
 
         $vehicle->load(['customer', 'ownerHistories.oldCustomer', 'ownerHistories.newCustomer', 'ownerHistories.changer']);
 
@@ -86,6 +86,7 @@ class VehicleController extends Controller
 
         try {
             $this->vehicleService->hide($vehicle);
+
             return redirect()->route('admin.vehicles.index')
                 ->with('success', "Đã xóa xe biển số {$vehicle->license_plate}!");
         } catch (\DomainException $e) {
@@ -100,6 +101,7 @@ class VehicleController extends Controller
 
         try {
             $this->vehicleService->restore($vehicle);
+
             return redirect()->route('admin.vehicles.index', ['tab' => 'trashed'])
                 ->with('success', "Đã khôi phục xe biển số {$vehicle->license_plate}!");
         } catch (\DomainException $e) {

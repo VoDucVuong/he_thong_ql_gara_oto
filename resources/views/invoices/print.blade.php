@@ -23,16 +23,31 @@
         .table-items th {
             background-color: #f1f3f5 !important;
         }
+        @media (max-width: 575.98px) {
+            .invoice-box {
+                margin: 10px;
+                padding: 16px;
+            }
+        }
         @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
             body {
                 background: #fff;
                 padding: 0;
+                font-size: 13px;
             }
             .invoice-box {
                 box-shadow: none;
                 margin: 0;
                 padding: 0;
                 max-width: 100%;
+                border-radius: 0;
+            }
+            .table-responsive {
+                overflow: visible !important;
             }
             .no-print {
                 display: none !important;
@@ -54,15 +69,15 @@
 
     <div class="invoice-box">
         {{-- Header Gara & Hóa đơn --}}
-        <div class="row pb-3 mb-3 border-bottom align-items-center">
-            <div class="col-7">
-                <h3 class="fw-bold text-primary mb-1"><i class="bi bi-wrench-adjustable-circle me-2"></i>GARA Ô TÔ CHUYÊN NGHIỆP</h3>
-                <div class="small text-muted">Hệ thống dịch vụ bảo dưỡng & sửa chữa ô tô uy tín</div>
-                <div class="small text-muted">Địa chỉ: 123 Đường Công Nghệ, Quận Cầu Giấy, Hà Nội</div>
-                <div class="small text-muted">Hotline: 0988 888 888 | Email: contact@gara.vn</div>
+        <div class="row g-3 pb-3 mb-3 border-bottom align-items-center">
+            <div class="col-12 col-sm-7">
+                <h3 class="fw-bold text-primary mb-1 fs-4"><i class="bi bi-wrench-adjustable-circle me-2"></i>{{ config('gara.name') }}</h3>
+                <div class="small text-muted">{{ config('gara.tagline') }}</div>
+                <div class="small text-muted">Địa chỉ: {{ config('gara.address') }}</div>
+                <div class="small text-muted">Hotline: {{ config('gara.hotline') }} | Email: {{ config('gara.email') }}</div>
             </div>
-            <div class="col-5 text-end">
-                <h4 class="fw-bold mb-1 text-dark">HÓA ĐƠN DỊCH VỤ</h4>
+            <div class="col-12 col-sm-5 text-sm-end">
+                <h4 class="fw-bold mb-1 text-dark fs-5">HÓA ĐƠN DỊCH VỤ</h4>
                 <div class="font-monospace fw-bold fs-6 text-primary">{{ $invoice->invoice_number }}</div>
                 <div class="small text-muted">Ngày lập: {{ $invoice->issued_at ? $invoice->issued_at->format('d/m/Y H:i') : now()->format('d/m/Y') }}</div>
                 <div class="mt-2">
@@ -74,8 +89,8 @@
         </div>
 
         {{-- Thông tin Khách hàng & Xe --}}
-        <div class="row mb-4">
-            <div class="col-6">
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6">
                 <h6 class="fw-bold text-secondary text-uppercase small mb-2">Khách hàng</h6>
                 <div class="fw-bold">{{ $invoice->repairOrder?->customer?->name }}</div>
                 <div class="small text-muted">Mã khách hàng: {{ $invoice->repairOrder?->customer?->code }}</div>
@@ -84,7 +99,7 @@
                     <div class="small text-muted">Địa chỉ: {{ $invoice->repairOrder->customer->address }}</div>
                 @endif
             </div>
-            <div class="col-6">
+            <div class="col-12 col-sm-6">
                 <h6 class="fw-bold text-secondary text-uppercase small mb-2">Thông tin xe & Phiếu sửa chữa</h6>
                 <div>Biển số: <strong class="text-primary font-monospace fs-6">{{ $invoice->repairOrder?->vehicle?->license_plate }}</strong></div>
                 <div class="small text-muted">Hiệu xe: {{ $invoice->repairOrder?->vehicle?->brand }} {{ $invoice->repairOrder?->vehicle?->model }} ({{ $invoice->repairOrder?->vehicle?->year }})</div>
@@ -96,69 +111,73 @@
         {{-- Bảng Dịch vụ --}}
         @if($invoice->repairOrder && $invoice->repairOrder->orderServices->isNotEmpty())
             <h6 class="fw-bold text-dark mb-2"><i class="bi bi-wrench me-1 text-primary"></i>1. Dịch vụ kỹ thuật thực hiện</h6>
-            <table class="table table-bordered table-sm align-middle table-items mb-3">
-                <thead>
-                    <tr class="small text-secondary">
-                        <th class="text-center" style="width: 40px;">STT</th>
-                        <th>Tên dịch vụ</th>
-                        <th class="text-center" style="width: 70px;">SL</th>
-                        <th class="text-end" style="width: 140px;">Đơn giá (đ)</th>
-                        <th class="text-end" style="width: 150px;">Thành tiền (đ)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($invoice->repairOrder->orderServices as $idx => $os)
-                        <tr>
-                            <td class="text-center small">{{ $idx + 1 }}</td>
-                            <td>
-                                <div class="fw-semibold">{{ $os->service?->name ?? 'Dịch vụ' }}</div>
-                                @if($os->notes)
-                                    <small class="text-muted d-block">{{ $os->notes }}</small>
-                                @endif
-                            </td>
-                            <td class="text-center font-monospace">{{ $os->quantity }}</td>
-                            <td class="text-end font-monospace">{{ number_format($os->unit_price, 0, ',', '.') }}</td>
-                            <td class="text-end font-monospace fw-semibold">{{ number_format($os->subtotal, 0, ',', '.') }}</td>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle table-items mb-3">
+                    <thead>
+                        <tr class="small text-secondary">
+                            <th class="text-center" style="width: 40px;">STT</th>
+                            <th>Tên dịch vụ</th>
+                            <th class="text-center" style="width: 70px;">SL</th>
+                            <th class="text-end" style="width: 140px;">Đơn giá (đ)</th>
+                            <th class="text-end" style="width: 150px;">Thành tiền (đ)</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach($invoice->repairOrder->orderServices as $idx => $os)
+                            <tr>
+                                <td class="text-center small">{{ $idx + 1 }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ $os->service?->name ?? 'Dịch vụ' }}</div>
+                                    @if($os->notes)
+                                        <small class="text-muted d-block">{{ $os->notes }}</small>
+                                    @endif
+                                </td>
+                                <td class="text-center font-monospace">{{ $os->quantity }}</td>
+                                <td class="text-end font-monospace">{{ number_format($os->unit_price, 0, ',', '.') }}</td>
+                                <td class="text-end font-monospace fw-semibold">{{ number_format($os->subtotal, 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
 
         {{-- Bảng Phụ tùng --}}
         @if($invoice->repairOrder && $invoice->repairOrder->orderParts->isNotEmpty())
             <h6 class="fw-bold text-dark mb-2"><i class="bi bi-gear me-1 text-primary"></i>2. Phụ tùng & Vật tư thay thế</h6>
-            <table class="table table-bordered table-sm align-middle table-items mb-3">
-                <thead>
-                    <tr class="small text-secondary">
-                        <th class="text-center" style="width: 40px;">STT</th>
-                        <th style="width: 110px;">Mã PT</th>
-                        <th>Tên phụ tùng</th>
-                        <th class="text-center" style="width: 60px;">ĐVT</th>
-                        <th class="text-center" style="width: 60px;">SL</th>
-                        <th class="text-end" style="width: 130px;">Đơn giá (đ)</th>
-                        <th class="text-end" style="width: 140px;">Thành tiền (đ)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($invoice->repairOrder->orderParts as $idx => $op)
-                        <tr>
-                            <td class="text-center small">{{ $idx + 1 }}</td>
-                            <td class="font-monospace small">{{ $op->part?->code }}</td>
-                            <td class="fw-semibold">{{ $op->part?->name ?? 'Phụ tùng' }}</td>
-                            <td class="text-center small">{{ $op->part?->unit }}</td>
-                            <td class="text-center font-monospace">{{ $op->quantity }}</td>
-                            <td class="text-end font-monospace">{{ number_format($op->unit_price, 0, ',', '.') }}</td>
-                            <td class="text-end font-monospace fw-semibold">{{ number_format($op->subtotal, 0, ',', '.') }}</td>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle table-items mb-3">
+                    <thead>
+                        <tr class="small text-secondary">
+                            <th class="text-center" style="width: 40px;">STT</th>
+                            <th style="width: 110px;">Mã PT</th>
+                            <th>Tên phụ tùng</th>
+                            <th class="text-center" style="width: 60px;">ĐVT</th>
+                            <th class="text-center" style="width: 60px;">SL</th>
+                            <th class="text-end" style="width: 130px;">Đơn giá (đ)</th>
+                            <th class="text-end" style="width: 140px;">Thành tiền (đ)</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach($invoice->repairOrder->orderParts as $idx => $op)
+                            <tr>
+                                <td class="text-center small">{{ $idx + 1 }}</td>
+                                <td class="font-monospace small">{{ $op->part?->code }}</td>
+                                <td class="fw-semibold">{{ $op->part?->name ?? 'Phụ tùng' }}</td>
+                                <td class="text-center small">{{ $op->part?->unit }}</td>
+                                <td class="text-center font-monospace">{{ $op->quantity }}</td>
+                                <td class="text-end font-monospace">{{ number_format($op->unit_price, 0, ',', '.') }}</td>
+                                <td class="text-end font-monospace fw-semibold">{{ number_format($op->subtotal, 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
 
         {{-- Tổng cộng & Chiết khấu & Thuế --}}
         <div class="row justify-content-end mb-4">
-            <div class="col-6">
+            <div class="col-12 col-sm-7 col-md-6">
                 <table class="table table-sm table-borderless mb-0">
                     <tr>
                         <td class="text-muted">Tổng tiền dịch vụ & phụ tùng:</td>

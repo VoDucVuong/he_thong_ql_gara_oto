@@ -19,7 +19,7 @@ class VehicleController extends Controller
     {
         $customer = auth()->user()->customer;
 
-        if (!$customer) {
+        if (! $customer) {
             abort(404, 'Không tìm thấy hồ sơ khách hàng.');
         }
 
@@ -32,7 +32,7 @@ class VehicleController extends Controller
     {
         $this->authorize('view', $vehicle);
 
-        $vehicle->load(['repairOrders' => fn($q) => $q->orderByDesc('id')->limit(10)]);
+        $vehicle->load(['repairOrders' => fn ($q) => $q->orderByDesc('id')->limit(10)]);
 
         return view('customer.vehicles.show', compact('vehicle'));
     }
@@ -41,7 +41,7 @@ class VehicleController extends Controller
     {
         $customer = auth()->user()->customer;
 
-        if (!$customer) {
+        if (! $customer) {
             abort(404, 'Không tìm thấy hồ sơ khách hàng.');
         }
 
@@ -52,14 +52,14 @@ class VehicleController extends Controller
     {
         $customer = auth()->user()->customer;
 
-        if (!$customer) {
+        if (! $customer) {
             abort(404, 'Không tìm thấy hồ sơ khách hàng.');
         }
 
         // Kiểm tra biển số đã tồn tại thuộc người khác
         if ($request->filled('license_plate')) {
             $normalized = Vehicle::normalizePlate($request->license_plate);
-            $existing   = Vehicle::findByPlate($normalized);
+            $existing = Vehicle::findByPlate($normalized);
 
             if ($existing && $existing->customer_id !== $customer->id) {
                 return back()
@@ -68,12 +68,12 @@ class VehicleController extends Controller
             }
         }
 
-        $data                = $request->validated();
+        $data = $request->validated();
         $data['customer_id'] = $customer->id;
 
         $vehicle = $this->vehicleService->create($data);
 
         return redirect()->route('customer.vehicles.index')
-            ->with('success', "Đã thêm xe thành công!");
+            ->with('success', 'Đã thêm xe thành công!');
     }
 }

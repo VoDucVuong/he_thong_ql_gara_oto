@@ -14,8 +14,8 @@ class StoreCustomerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'    => ['required', 'string', 'max:100'],
-            'phone'   => ['required', 'string', 'max:20', 'unique:customers,phone'],
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:20', 'unique:customers,phone'],
             'address' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -23,9 +23,9 @@ class StoreCustomerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required'     => 'Vui lòng nhập tên khách hàng.',
-            'phone.required'    => 'Vui lòng nhập số điện thoại.',
-            'phone.unique'      => 'Số điện thoại này đã tồn tại trong hệ thống.',
+            'name.required' => 'Vui lòng nhập tên khách hàng.',
+            'phone.required' => 'Vui lòng nhập số điện thoại.',
+            'phone.unique' => 'Số điện thoại này đã tồn tại trong hệ thống.',
         ];
     }
 }

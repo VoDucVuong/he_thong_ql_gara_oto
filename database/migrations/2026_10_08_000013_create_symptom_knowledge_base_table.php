@@ -19,7 +19,7 @@ return new class extends Migration
                 'electrical',
                 'suspension',
                 'air_conditioning',
-                'transmission'
+                'transmission',
             ]);
             $table->enum('severity', ['low', 'medium', 'high'])->default('medium');
             $table->text('keywords')->nullable();

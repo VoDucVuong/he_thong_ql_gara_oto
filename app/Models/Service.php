@@ -14,6 +14,7 @@ class Service extends Model
 
     protected $fillable = [
         'name',
+        'category',
         'description',
         'price',
         'estimated_minutes',
@@ -49,5 +50,37 @@ class Service extends Model
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+
+    /**
+     * Tên hạng mục cha (cấp 1)
+     */
+    public function getParentCategoryAttribute(): string
+    {
+        $cat = $this->category ?? 'Bảo dưỡng chung';
+        if (str_contains($cat, '>')) {
+            return trim(explode('>', $cat)[0]);
+        }
+        if (str_contains($cat, '/')) {
+            return trim(explode('/', $cat)[0]);
+        }
+
+        return $cat;
+    }
+
+    /**
+     * Tên hạng mục con (cấp 2) nếu có
+     */
+    public function getSubCategoryAttribute(): string
+    {
+        $cat = $this->category ?? '';
+        if (str_contains($cat, '>')) {
+            return trim(explode('>', $cat)[1] ?? '');
+        }
+        if (str_contains($cat, '/')) {
+            return trim(explode('/', $cat)[1] ?? '');
+        }
+
+        return '';
     }
 }

@@ -17,24 +17,60 @@ class CatalogController extends Controller
     {
         $activeTab = $request->input('tab', 'services');
         $search = $request->input('search');
+        $serviceCategory = $request->input('service_category');
+        $partCategory = $request->input('part_category');
 
         $services = Service::active()
+            ->when($serviceCategory, function ($q) use ($serviceCategory) {
+                $q->where(function ($sq) use ($serviceCategory) {
+                    $sq->where('category', $serviceCategory)
+                        ->orWhere('category', 'LIKE', "{$serviceCategory} >%")
+                        ->orWhere('category', 'LIKE', "{$serviceCategory} /%");
+                });
+            })
             ->when($search, function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                    ->orWhere('description', 'LIKE', "%{$search}%");
+                $q->where(function ($sq) use ($search) {
+                    $sq->where('name', 'LIKE', "%{$search}%")
+                        ->orWhere('description', 'LIKE', "%{$search}%")
+                        ->orWhere('category', 'LIKE', "%{$search}%");
+                });
             })
             ->orderBy('name')
-            ->paginate(15, ['*'], 'services_page');
+            ->paginate(15, ['*'], 'services_page')
+            ->withQueryString();
 
         $parts = Part::active()
+            ->when($partCategory, function ($q) use ($partCategory) {
+                $q->where(function ($pq) use ($partCategory) {
+                    $pq->where('category', $partCategory)
+                        ->orWhere('category', 'LIKE', "{$partCategory} >%")
+                        ->orWhere('category', 'LIKE', "{$partCategory} /%");
+                });
+            })
             ->when($search, function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                    ->orWhere('code', 'LIKE', "%{$search}%")
-                    ->orWhere('category', 'LIKE', "%{$search}%");
+                $q->where(function ($pq) use ($search) {
+                    $pq->where('name', 'LIKE', "%{$search}%")
+                        ->orWhere('code', 'LIKE', "%{$search}%")
+                        ->orWhere('category', 'LIKE', "%{$search}%")
+                        ->orWhere('supplier', 'LIKE', "%{$search}%");
+                });
             })
             ->orderBy('name')
-            ->paginate(15, ['*'], 'parts_page');
+            ->paginate(15, ['*'], 'parts_page')
+            ->withQueryString();
 
-        return view('staff.catalog.index', compact('services', 'parts', 'activeTab', 'search'));
+        $serviceCategories = Service::distinct()->pluck('category')->filter()->values()->toArray();
+        $partCategories = Part::distinct()->pluck('category')->filter()->values()->toArray();
+
+        return view('staff.catalog.index', compact(
+            'services',
+            'parts',
+            'activeTab',
+            'search',
+            'serviceCategory',
+            'partCategory',
+            'serviceCategories',
+            'partCategories'
+        ));
     }
 }

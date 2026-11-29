@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
-use App\Models\InventoryTransaction;
 use App\Models\Part;
 use App\Models\RepairOrder;
 use App\Models\RepairOrderPart;
@@ -22,11 +21,17 @@ class ServicePartInventoryTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $staff1;
+
     protected User $staff2;
+
     protected Customer $customer;
+
     protected Vehicle $vehicle;
+
     protected RepairOrderService $orderService;
+
     protected InventoryService $inventoryService;
 
     protected function setUp(): void
@@ -37,19 +42,19 @@ class ServicePartInventoryTest extends TestCase
         $this->inventoryService = app(InventoryService::class);
 
         $this->admin = User::factory()->create([
-            'role'   => 'admin',
+            'role' => 'admin',
             'status' => 'active',
         ]);
 
         $this->staff1 = User::factory()->create([
-            'name'   => 'KTV Nguyễn Văn A',
-            'role'   => 'staff',
+            'name' => 'KTV Nguyễn Văn A',
+            'role' => 'staff',
             'status' => 'active',
         ]);
 
         $this->staff2 = User::factory()->create([
-            'name'   => 'KTV Trần Văn B',
-            'role'   => 'staff',
+            'name' => 'KTV Trần Văn B',
+            'role' => 'staff',
             'status' => 'active',
         ]);
 
@@ -64,12 +69,12 @@ class ServicePartInventoryTest extends TestCase
     protected function createInProgressOrder(): RepairOrder
     {
         $order = $this->orderService->createIntake([
-            'vehicle_id'          => $this->vehicle->id,
-            'odometer_in'         => 15000,
-            'fuel_level'          => '1/2',
-            'condition_notes'     => 'Xe nguyên vẹn, không trầy xước',
-            'symptom_description'=> 'Bảo dưỡng định kỳ 15.000km',
-            'technician_id'       => $this->staff1->id,
+            'vehicle_id' => $this->vehicle->id,
+            'odometer_in' => 15000,
+            'fuel_level' => '1/2',
+            'condition_notes' => 'Xe nguyên vẹn, không trầy xước',
+            'symptom_description' => 'Bảo dưỡng định kỳ 15.000km',
+            'technician_id' => $this->staff1->id,
         ], $this->staff1);
 
         return $this->orderService->changeStatus($order, 'in_progress', $this->staff1);
@@ -87,15 +92,15 @@ class ServicePartInventoryTest extends TestCase
 
         // 2. Create / Store
         $storeRes = $this->actingAs($this->admin)->post(route('admin.services.store'), [
-            'name'              => 'Cân chỉnh thước lái 3D',
-            'description'       => 'Căn chỉnh độ chụm và góc đặt bánh xe',
-            'price'             => 350000,
+            'name' => 'Cân chỉnh thước lái 3D',
+            'description' => 'Căn chỉnh độ chụm và góc đặt bánh xe',
+            'price' => 350000,
             'estimated_minutes' => 45,
-            'status'            => 'active',
+            'status' => 'active',
         ]);
         $storeRes->assertRedirect(route('admin.services.index'));
         $this->assertDatabaseHas('services', [
-            'name'  => 'Cân chỉnh thước lái 3D',
+            'name' => 'Cân chỉnh thước lái 3D',
             'price' => 350000,
         ]);
 
@@ -103,16 +108,16 @@ class ServicePartInventoryTest extends TestCase
 
         // 3. Edit / Update
         $updateRes = $this->actingAs($this->admin)->put(route('admin.services.update', $service), [
-            'name'              => 'Cân chỉnh thước lái 3D Hunter',
-            'description'       => 'Cập nhật thiết bị mới',
-            'price'             => 400000,
+            'name' => 'Cân chỉnh thước lái 3D Hunter',
+            'description' => 'Cập nhật thiết bị mới',
+            'price' => 400000,
             'estimated_minutes' => 50,
-            'status'            => 'active',
+            'status' => 'active',
         ]);
         $updateRes->assertRedirect(route('admin.services.index'));
         $this->assertDatabaseHas('services', [
-            'id'    => $service->id,
-            'name'  => 'Cân chỉnh thước lái 3D Hunter',
+            'id' => $service->id,
+            'name' => 'Cân chỉnh thước lái 3D Hunter',
             'price' => 400000,
         ]);
 
@@ -133,8 +138,8 @@ class ServicePartInventoryTest extends TestCase
         $res->assertForbidden();
 
         $postRes = $this->actingAs($this->staff1)->post(route('admin.services.store'), [
-            'name'   => 'Dịch vụ trái phép',
-            'price'  => 100000,
+            'name' => 'Dịch vụ trái phép',
+            'price' => 100000,
             'status' => 'active',
         ]);
         $postRes->assertForbidden();
@@ -152,14 +157,14 @@ class ServicePartInventoryTest extends TestCase
 
         // 2. Store kèm tồn kho ban đầu (initial_stock)
         $storeRes = $this->actingAs($this->admin)->post(route('admin.parts.store'), [
-            'code'          => 'OIL-5W30-SYN',
-            'name'          => 'Nhớt tổng hợp toàn phần 5W-30',
-            'category'      => 'Dầu nhớt',
-            'supplier'      => 'Castrol Việt Nam',
-            'price'         => 280000,
+            'code' => 'OIL-5W30-SYN',
+            'name' => 'Nhớt tổng hợp toàn phần 5W-30',
+            'category' => 'Dầu nhớt',
+            'supplier' => 'Castrol Việt Nam',
+            'price' => 280000,
             'minimum_stock' => 5,
-            'unit'          => 'Chai 1L',
-            'status'        => 'active',
+            'unit' => 'Chai 1L',
+            'status' => 'active',
             'initial_stock' => 20,
         ]);
         $storeRes->assertRedirect(route('admin.parts.index'));
@@ -170,25 +175,25 @@ class ServicePartInventoryTest extends TestCase
 
         // Kiểm tra bút toán nhập ban đầu
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'  => $part->id,
-            'type'     => 'import',
+            'part_id' => $part->id,
+            'type' => 'import',
             'quantity' => 20,
         ]);
 
         // 3. Update
         $updateRes = $this->actingAs($this->admin)->put(route('admin.parts.update', $part), [
-            'code'          => 'OIL-5W30-SYN',
-            'name'          => 'Nhớt tổng hợp Castrol Edge 5W-30',
-            'category'      => 'Dầu nhớt cao cấp',
-            'supplier'      => 'Castrol Việt Nam',
-            'price'         => 310000,
+            'code' => 'OIL-5W30-SYN',
+            'name' => 'Nhớt tổng hợp Castrol Edge 5W-30',
+            'category' => 'Dầu nhớt cao cấp',
+            'supplier' => 'Castrol Việt Nam',
+            'price' => 310000,
             'minimum_stock' => 8,
-            'unit'          => 'Chai 1L',
-            'status'        => 'active',
+            'unit' => 'Chai 1L',
+            'status' => 'active',
         ]);
         $updateRes->assertRedirect(route('admin.parts.index'));
         $part->refresh();
-        $this->assertEquals(310000, (int)$part->price);
+        $this->assertEquals(310000, (int) $part->price);
         $this->assertEquals(8, $part->minimum_stock);
 
         // 4. Soft delete
@@ -226,9 +231,9 @@ class ServicePartInventoryTest extends TestCase
         $part = Part::factory()->create(['stock_quantity' => 10]);
 
         $res = $this->actingAs($this->admin)->post(route('admin.inventory.import'), [
-            'part_id'  => $part->id,
+            'part_id' => $part->id,
             'quantity' => 15,
-            'note'     => 'Nhập lô hàng tháng 11',
+            'note' => 'Nhập lô hàng tháng 11',
         ]);
         $res->assertRedirect();
         $res->assertSessionHas('success');
@@ -237,10 +242,10 @@ class ServicePartInventoryTest extends TestCase
         $this->assertEquals(25, $part->stock_quantity);
 
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'    => $part->id,
-            'type'       => 'import',
-            'quantity'   => 15,
-            'note'       => 'Nhập lô hàng tháng 11',
+            'part_id' => $part->id,
+            'type' => 'import',
+            'quantity' => 15,
+            'note' => 'Nhập lô hàng tháng 11',
             'created_by' => $this->admin->id,
         ]);
     }
@@ -251,33 +256,33 @@ class ServicePartInventoryTest extends TestCase
 
         // 1. Điều chỉnh giảm (-5)
         $resMinus = $this->actingAs($this->admin)->post(route('admin.inventory.adjust'), [
-            'part_id'  => $part->id,
+            'part_id' => $part->id,
             'quantity' => -5,
-            'note'     => 'Hao hụt bay hơi / bể vỡ khi vận chuyển',
+            'note' => 'Hao hụt bay hơi / bể vỡ khi vận chuyển',
         ]);
         $resMinus->assertRedirect();
         $part->refresh();
         $this->assertEquals(15, $part->stock_quantity);
 
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'  => $part->id,
-            'type'     => 'adjustment',
+            'part_id' => $part->id,
+            'type' => 'adjustment',
             'quantity' => -5,
         ]);
 
         // 2. Điều chỉnh tăng (+3)
         $resPlus = $this->actingAs($this->admin)->post(route('admin.inventory.adjust'), [
-            'part_id'  => $part->id,
+            'part_id' => $part->id,
             'quantity' => 3,
-            'note'     => 'Kiểm kê thực tế dư 3 lon',
+            'note' => 'Kiểm kê thực tế dư 3 lon',
         ]);
         $resPlus->assertRedirect();
         $part->refresh();
         $this->assertEquals(18, $part->stock_quantity);
 
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'  => $part->id,
-            'type'     => 'adjustment',
+            'part_id' => $part->id,
+            'type' => 'adjustment',
             'quantity' => 3,
         ]);
     }
@@ -288,9 +293,9 @@ class ServicePartInventoryTest extends TestCase
 
         // Cố tình trừ 10 trong khi chỉ có 5
         $res = $this->actingAs($this->admin)->post(route('admin.inventory.adjust'), [
-            'part_id'  => $part->id,
+            'part_id' => $part->id,
             'quantity' => -10,
-            'note'     => 'Thử trừ vượt tồn kho',
+            'note' => 'Thử trừ vượt tồn kho',
         ]);
 
         $res->assertSessionHas('error');
@@ -302,15 +307,15 @@ class ServicePartInventoryTest extends TestCase
     {
         $partNormal = Part::factory()->create([
             'stock_quantity' => 10,
-            'minimum_stock'  => 5,
+            'minimum_stock' => 5,
         ]);
         $partLow = Part::factory()->create([
             'stock_quantity' => 3,
-            'minimum_stock'  => 5,
+            'minimum_stock' => 5,
         ]);
         $partOut = Part::factory()->create([
             'stock_quantity' => 0,
-            'minimum_stock'  => 2,
+            'minimum_stock' => 2,
         ]);
 
         $this->assertFalse($partNormal->isLowStock());
@@ -337,18 +342,18 @@ class ServicePartInventoryTest extends TestCase
             route('staff.repair-orders.services.add', $order),
             [
                 'service_id' => $service->id,
-                'quantity'   => 2,
-                'notes'      => 'Vệ sinh 2 cụm',
+                'quantity' => 2,
+                'notes' => 'Vệ sinh 2 cụm',
             ]
         );
         $addRes->assertRedirect();
 
         $this->assertDatabaseHas('repair_order_services', [
             'repair_order_id' => $order->id,
-            'service_id'      => $service->id,
-            'quantity'        => 2,
-            'unit_price'      => 150000,
-            'subtotal'        => 300000,
+            'service_id' => $service->id,
+            'quantity' => 2,
+            'unit_price' => 150000,
+            'subtotal' => 300000,
         ]);
 
         $orderServiceRow = OrderServiceModel::where('repair_order_id', $order->id)->first();
@@ -371,7 +376,7 @@ class ServicePartInventoryTest extends TestCase
             route('staff.repair-orders.services.add', $order),
             [
                 'service_id' => $service->id,
-                'quantity'   => 1,
+                'quantity' => 1,
             ]
         );
         $res->assertSessionHas('error');
@@ -382,12 +387,12 @@ class ServicePartInventoryTest extends TestCase
     {
         // Phiếu ở trạng thái received
         $order = $this->orderService->createIntake([
-            'vehicle_id'          => $this->vehicle->id,
-            'odometer_in'         => 12000,
-            'fuel_level'          => '1/4',
-            'condition_notes'     => 'Bình thường',
-            'symptom_description'=> 'Kiểm tra',
-            'technician_id'       => $this->staff1->id,
+            'vehicle_id' => $this->vehicle->id,
+            'odometer_in' => 12000,
+            'fuel_level' => '1/4',
+            'condition_notes' => 'Bình thường',
+            'symptom_description' => 'Kiểm tra',
+            'technician_id' => $this->staff1->id,
         ], $this->staff1);
 
         $service = Service::factory()->create();
@@ -405,13 +410,13 @@ class ServicePartInventoryTest extends TestCase
         $order = $this->createInProgressOrder();
         $part = Part::factory()->create([
             'stock_quantity' => 10,
-            'price'          => 250000,
+            'price' => 250000,
         ]);
 
         $res = $this->actingAs($this->staff1)->post(
             route('staff.repair-orders.parts.add', $order),
             [
-                'part_id'  => $part->id,
+                'part_id' => $part->id,
                 'quantity' => 3,
             ]
         );
@@ -424,20 +429,20 @@ class ServicePartInventoryTest extends TestCase
         // Kiểm tra bảng repair_order_parts có snapshot đơn giá và thành tiền
         $this->assertDatabaseHas('repair_order_parts', [
             'repair_order_id' => $order->id,
-            'part_id'         => $part->id,
-            'quantity'        => 3,
-            'unit_price'      => 250000,
-            'subtotal'        => 750000,
+            'part_id' => $part->id,
+            'quantity' => 3,
+            'unit_price' => 250000,
+            'subtotal' => 750000,
         ]);
 
         // Kiểm tra bút toán xuất kho
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'        => $part->id,
-            'type'           => 'export',
-            'quantity'       => 3,
+            'part_id' => $part->id,
+            'type' => 'export',
+            'quantity' => 3,
             'reference_type' => RepairOrder::class,
-            'reference_id'   => $order->id,
-            'created_by'     => $this->staff1->id,
+            'reference_id' => $order->id,
+            'created_by' => $this->staff1->id,
         ]);
     }
 
@@ -449,7 +454,7 @@ class ServicePartInventoryTest extends TestCase
         $res = $this->actingAs($this->staff1)->post(
             route('staff.repair-orders.parts.add', $order),
             [
-                'part_id'  => $part->id,
+                'part_id' => $part->id,
                 'quantity' => 5, // Yêu cầu 5 nhưng chỉ có 2
             ]
         );
@@ -467,7 +472,7 @@ class ServicePartInventoryTest extends TestCase
         $order = $this->createInProgressOrder();
         $part = Part::factory()->create([
             'stock_quantity' => 10,
-            'price'          => 120000,
+            'price' => 120000,
         ]);
 
         // Xuất 4 cái
@@ -493,8 +498,8 @@ class ServicePartInventoryTest extends TestCase
 
         // Bút toán hoàn kho dạng adjustment (dương) được lưu lại
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'  => $part->id,
-            'type'     => 'adjustment',
+            'part_id' => $part->id,
+            'type' => 'adjustment',
             'quantity' => 4,
         ]);
     }
@@ -556,13 +561,13 @@ class ServicePartInventoryTest extends TestCase
 
         // Có bút toán hoàn kho dạng adjustment cho mỗi phụ tùng
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'  => $partA->id,
-            'type'     => 'adjustment',
+            'part_id' => $partA->id,
+            'type' => 'adjustment',
             'quantity' => 3,
         ]);
         $this->assertDatabaseHas('inventory_transactions', [
-            'part_id'  => $partB->id,
-            'type'     => 'adjustment',
+            'part_id' => $partB->id,
+            'type' => 'adjustment',
             'quantity' => 2,
         ]);
     }

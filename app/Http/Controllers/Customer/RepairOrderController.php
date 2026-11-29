@@ -25,8 +25,9 @@ class RepairOrderController extends Controller
         $user = auth()->user();
         $customer = $user->customer;
 
-        if (!$customer) {
+        if (! $customer) {
             $repairOrders = collect();
+
             return view('customer.repair_orders.index', compact('repairOrders'));
         }
 
@@ -54,7 +55,7 @@ class RepairOrderController extends Controller
     public function create(Request $request): View|RedirectResponse
     {
         $customer = auth()->user()->customer;
-        if (!$customer || $customer->vehicles->isEmpty()) {
+        if (! $customer || $customer->vehicles->isEmpty()) {
             return redirect()->route('customer.vehicles.create')
                 ->with('error', 'Bạn cần đăng ký thông tin xe trước khi gửi yêu cầu sửa chữa.');
         }
@@ -71,12 +72,13 @@ class RepairOrderController extends Controller
     public function store(StoreRepairRequest $request): RedirectResponse
     {
         $customer = auth()->user()->customer;
-        if (!$customer) {
+        if (! $customer) {
             return back()->with('error', 'Không tìm thấy hồ sơ khách hàng.');
         }
 
         try {
             $order = $this->repairOrderService->createCustomerRequest($customer, $request->validated());
+
             return redirect()->route('customer.repair-orders.show', $order)
                 ->with('success', "Gửi yêu cầu thành công! Gara đã tiếp nhận yêu cầu mã {$order->code}.");
         } catch (DomainException $e) {
@@ -90,13 +92,13 @@ class RepairOrderController extends Controller
     public function show(RepairOrder $repairOrder): View|RedirectResponse
     {
         $customer = auth()->user()->customer;
-        if (!$customer || $repairOrder->customer_id !== $customer->id) {
+        if (! $customer || $repairOrder->customer_id !== $customer->id) {
             abort(403, 'Bạn không có quyền xem phiếu sửa chữa này.');
         }
 
         $repairOrder->load([
             'vehicle',
-            'statusHistories' => fn($q) => $q->orderBy('created_at', 'asc'),
+            'statusHistories' => fn ($q) => $q->orderBy('created_at', 'asc'),
             'orderServices.service',
             'orderParts.part',
             'invoice.payments',

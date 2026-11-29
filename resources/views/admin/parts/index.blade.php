@@ -74,8 +74,24 @@
             <div class="col-md-4">
                 <select name="category" class="form-select">
                     <option value="">-- Tất cả nhóm phụ tùng --</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat }}" {{ $category === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                    @php
+                        $groupedPartCategories = collect($categories)->groupBy(function($cat) {
+                            return str_contains($cat, '>') ? trim(explode('>', $cat)[0]) : (str_contains($cat, '/') ? trim(explode('/', $cat)[0]) : 'Khác');
+                        });
+                    @endphp
+                    @foreach($groupedPartCategories as $parentName => $subCats)
+                        <optgroup label="📂 {{ $parentName }}">
+                            <option value="{{ $parentName }}" {{ ($category ?? '') === $parentName ? 'selected' : '' }}>
+                                -- Tất cả thuộc {{ $parentName }} --
+                            </option>
+                            @foreach($subCats as $c)
+                                @if($c !== $parentName)
+                                    <option value="{{ $c }}" {{ ($category ?? '') === $c ? 'selected' : '' }}>
+                                        {{ str_contains($c, '>') ? trim(explode('>', $c)[1]) : (str_contains($c, '/') ? trim(explode('/', $c)[1]) : $c) }}
+                                    </option>
+                                @endif
+                            @endforeach
+                        </optgroup>
                     @endforeach
                 </select>
             </div>
@@ -121,7 +137,12 @@
                                     <small class="text-muted"><i class="bi bi-truck me-1"></i>NCC: {{ $p->supplier }}</small>
                                 @endif
                             </td>
-                            <td><span class="badge bg-light text-dark border">{{ $p->category }}</span></td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ $p->parent_category }}</span>
+                                @if($p->sub_category)
+                                    <div class="small text-muted mt-1">{{ $p->sub_category }}</div>
+                                @endif
+                            </td>
                             <td class="fw-semibold text-primary">
                                 {{ number_format($p->price, 0, ',', '.') }} đ
                             </td>

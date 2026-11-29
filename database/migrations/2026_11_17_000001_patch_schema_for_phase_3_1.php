@@ -57,7 +57,7 @@ return new class extends Migration
     {
         // 4. ai_consultations: revert feedback
         if (DB::getDriverName() === 'mysql') {
-            DB::statement("ALTER TABLE ai_consultations MODIFY COLUMN feedback VARCHAR(255) NULL DEFAULT NULL");
+            DB::statement('ALTER TABLE ai_consultations MODIFY COLUMN feedback VARCHAR(255) NULL DEFAULT NULL');
         } else {
             Schema::table('ai_consultations', function (Blueprint $table) {
                 $table->string('feedback')->nullable()->change();

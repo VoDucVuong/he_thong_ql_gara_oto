@@ -22,7 +22,7 @@ class VehicleController extends Controller
     {
         $this->authorize('viewAny', Vehicle::class);
 
-        $search   = $request->input('search');
+        $search = $request->input('search');
         $vehicles = $this->vehicleService->getActiveList(15, $search);
 
         return view('staff.vehicles.index', compact('vehicles', 'search'));
@@ -41,8 +41,8 @@ class VehicleController extends Controller
     {
         $this->authorize('create', Vehicle::class);
 
-        $customers    = Customer::orderBy('name')->get(['id', 'name', 'code', 'phone']);
-        $preselected  = $request->input('customer_id');
+        $customers = Customer::orderBy('name')->get(['id', 'name', 'code', 'phone']);
+        $preselected = $request->input('customer_id');
 
         return view('staff.vehicles.create', compact('customers', 'preselected'));
     }

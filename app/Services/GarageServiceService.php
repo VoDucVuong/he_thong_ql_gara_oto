@@ -10,7 +10,7 @@ class GarageServiceService
     /**
      * Lấy danh sách dịch vụ kèm phân trang và tìm kiếm
      */
-    public function getList(int $perPage = 15, ?string $search = null, ?string $tab = 'all'): LengthAwarePaginator
+    public function getList(int $perPage = 15, ?string $search = null, ?string $tab = 'all', ?string $category = null): LengthAwarePaginator
     {
         $query = Service::query()->latest('id');
 
@@ -22,10 +22,19 @@ class GarageServiceService
             $query->where('status', 'inactive');
         }
 
+        if ($category) {
+            $query->where(function ($q) use ($category) {
+                $q->where('category', $category)
+                    ->orWhere('category', 'LIKE', "{$category} >%")
+                    ->orWhere('category', 'LIKE', "{$category} /%");
+            });
+        }
+
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
-                    ->orWhere('description', 'LIKE', "%{$search}%");
+                    ->orWhere('description', 'LIKE', "%{$search}%")
+                    ->orWhere('category', 'LIKE', "%{$search}%");
             });
         }
 
@@ -35,19 +44,34 @@ class GarageServiceService
     /**
      * Lấy số lượng theo các tab
      */
-    public function getCounts(?string $search = null): array
+    public function getCounts(?string $search = null, ?string $category = null): array
     {
-        $baseQuery = fn () => Service::when($search, function ($q) use ($search) {
+        $baseQuery = fn () => Service::when($category, function ($q) use ($category) {
+            $q->where(function ($cq) use ($category) {
+                $cq->where('category', $category)
+                    ->orWhere('category', 'LIKE', "{$category} >%")
+                    ->orWhere('category', 'LIKE', "{$category} /%");
+            });
+        })->when($search, function ($q) use ($search) {
             $q->where('name', 'LIKE', "%{$search}%")
-                ->orWhere('description', 'LIKE', "%{$search}%");
+                ->orWhere('description', 'LIKE', "%{$search}%")
+                ->orWhere('category', 'LIKE', "%{$search}%");
         });
 
         return [
-            'all'      => $baseQuery()->count(),
-            'active'   => $baseQuery()->where('status', 'active')->count(),
+            'all' => $baseQuery()->count(),
+            'active' => $baseQuery()->where('status', 'active')->count(),
             'inactive' => $baseQuery()->where('status', 'inactive')->count(),
-            'trashed'  => $baseQuery()->onlyTrashed()->count(),
+            'trashed' => $baseQuery()->onlyTrashed()->count(),
         ];
+    }
+
+    /**
+     * Lấy danh sách các danh mục dịch vụ hiện có
+     */
+    public function getCategories(): array
+    {
+        return Service::distinct()->pluck('category')->filter()->values()->toArray();
     }
 
     /**
@@ -56,11 +80,12 @@ class GarageServiceService
     public function create(array $data): Service
     {
         return Service::create([
-            'name'              => trim($data['name']),
-            'description'       => !empty($data['description']) ? trim($data['description']) : null,
-            'price'             => (float) $data['price'],
-            'estimated_minutes' => !empty($data['estimated_minutes']) ? (int) $data['estimated_minutes'] : null,
-            'status'            => $data['status'] ?? 'active',
+            'name' => trim($data['name']),
+            'category' => ! empty($data['category']) ? trim($data['category']) : 'Bảo dưỡng chung',
+            'description' => ! empty($data['description']) ? trim($data['description']) : null,
+            'price' => (float) $data['price'],
+            'estimated_minutes' => ! empty($data['estimated_minutes']) ? (int) $data['estimated_minutes'] : null,
+            'status' => $data['status'] ?? 'active',
         ]);
     }
 
@@ -70,11 +95,12 @@ class GarageServiceService
     public function update(Service $service, array $data): Service
     {
         $service->update([
-            'name'              => trim($data['name']),
-            'description'       => !empty($data['description']) ? trim($data['description']) : null,
-            'price'             => (float) $data['price'],
-            'estimated_minutes' => !empty($data['estimated_minutes']) ? (int) $data['estimated_minutes'] : null,
-            'status'            => $data['status'] ?? $service->status,
+            'name' => trim($data['name']),
+            'category' => ! empty($data['category']) ? trim($data['category']) : ($service->category ?? 'Bảo dưỡng chung'),
+            'description' => ! empty($data['description']) ? trim($data['description']) : null,
+            'price' => (float) $data['price'],
+            'estimated_minutes' => ! empty($data['estimated_minutes']) ? (int) $data['estimated_minutes'] : null,
+            'status' => $data['status'] ?? $service->status,
         ]);
 
         return $service->fresh();
@@ -95,6 +121,7 @@ class GarageServiceService
     {
         $service = Service::onlyTrashed()->findOrFail($id);
         $service->restore();
+
         return $service;
     }
 }

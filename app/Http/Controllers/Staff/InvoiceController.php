@@ -23,10 +23,10 @@ class InvoiceController extends Controller
     public function index(Request $request): View
     {
         $filters = [
-            'status'    => $request->input('status'),
-            'search'    => $request->input('search'),
+            'status' => $request->input('status'),
+            'search' => $request->input('search'),
             'from_date' => $request->input('from_date'),
-            'to_date'   => $request->input('to_date'),
+            'to_date' => $request->input('to_date'),
         ];
 
         $invoices = $this->invoiceService->getInvoices(15, $filters);
@@ -60,7 +60,7 @@ class InvoiceController extends Controller
         try {
             $payment = $this->invoiceService->processPayment($invoice, $request->validated(), auth()->user());
 
-            return back()->with('success', "Thanh toán thành công số tiền " . number_format($payment->amount, 0, ',', '.') . " đ.");
+            return back()->with('success', 'Thanh toán thành công số tiền '.number_format($payment->amount, 0, ',', '.').' đ.');
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }

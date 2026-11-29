@@ -58,22 +58,22 @@ class Invoice extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            'unpaid'         => 'Chưa thanh toán',
+            'unpaid' => 'Chưa thanh toán',
             'partially_paid' => 'Thanh toán một phần',
-            'paid'           => 'Đã thanh toán',
-            'cancelled'      => 'Đã hủy',
-            default          => $this->status,
+            'paid' => 'Đã thanh toán',
+            'cancelled' => 'Đã hủy',
+            default => $this->status,
         };
     }
 
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'unpaid'         => 'bg-warning-subtle text-warning-emphasis border border-warning',
+            'unpaid' => 'bg-warning-subtle text-warning-emphasis border border-warning',
             'partially_paid' => 'bg-info-subtle text-info border border-info',
-            'paid'           => 'bg-success-subtle text-success border border-success',
-            'cancelled'      => 'bg-secondary-subtle text-secondary border border-secondary',
-            default          => 'bg-light text-dark',
+            'paid' => 'bg-success-subtle text-success border border-success',
+            'cancelled' => 'bg-secondary-subtle text-secondary border border-secondary',
+            default => 'bg-light text-dark',
         };
     }
 }

@@ -78,6 +78,7 @@ class RepairOrderPolicy
             if ($order->status === 'received' && empty($order->technician_id)) {
                 return true;
             }
+
             // Ngược lại, chỉ technician được gán mới được thao tác
             return $order->technician_id === $user->id;
         }

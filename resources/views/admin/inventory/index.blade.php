@@ -70,17 +70,45 @@
     </div>
 @endif
 
-{{-- Bộ lọc lịch sử --}}
+{{-- Bộ lọc lịch sử & tìm kiếm theo nhóm --}}
 <div class="card border-0 shadow-sm rounded-3 mb-4">
     <div class="card-body p-3">
         <form method="GET" class="row g-2 align-items-center">
             <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">-- Tất cả nhóm phụ tùng --</option>
+                    @php
+                        $groupedInventoryCats = collect($categories ?? [])->groupBy(function($cat) {
+                            return str_contains($cat, '>') ? trim(explode('>', $cat)[0]) : (str_contains($cat, '/') ? trim(explode('/', $cat)[0]) : 'Khác');
+                        });
+                    @endphp
+                    @foreach($groupedInventoryCats as $parentName => $subCats)
+                        <optgroup label="📂 {{ $parentName }}">
+                            <option value="{{ $parentName }}" {{ ($filters['category'] ?? '') === $parentName ? 'selected' : '' }}>
+                                Tất cả thuộc {{ $parentName }}
+                            </option>
+                            @foreach($subCats as $c)
+                                @if($c !== $parentName)
+                                    <option value="{{ $c }}" {{ ($filters['category'] ?? '') === $c ? 'selected' : '' }}>
+                                        {{ str_contains($c, '>') ? trim(explode('>', $c)[1]) : (str_contains($c, '/') ? trim(explode('/', $c)[1]) : $c) }}
+                                    </option>
+                                @endif
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
                 <select name="part_id" class="form-select">
-                    <option value="">-- Tất cả phụ tùng --</option>
-                    @foreach($parts as $p)
-                        <option value="{{ $p->id }}" {{ (string)($filters['part_id'] ?? '') === (string)$p->id ? 'selected' : '' }}>
-                            {{ $p->code }} - {{ $p->name }}
-                        </option>
+                    <option value="">-- Chọn phụ tùng cụ thể --</option>
+                    @foreach($parts->groupBy('parent_category') as $parentCat => $partsList)
+                        <optgroup label="📂 {{ $parentCat }}">
+                            @foreach($partsList as $p)
+                                <option value="{{ $p->id }}" {{ (string)($filters['part_id'] ?? '') === (string)$p->id ? 'selected' : '' }}>
+                                    [{{ $p->code }}] {{ $p->name }}
+                                </option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
                 </select>
             </div>
@@ -93,12 +121,9 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <input type="date" name="from_date" value="{{ $filters['from_date'] ?? '' }}" class="form-control" title="Từ ngày">
+                <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control" placeholder="Tìm theo ghi chú...">
             </div>
-            <div class="col-md-2">
-                <input type="date" name="to_date" value="{{ $filters['to_date'] ?? '' }}" class="form-control" title="Đến ngày">
-            </div>
-            <div class="col-md-3 d-flex gap-2">
+            <div class="col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-primary w-100">
                     <i class="bi bi-funnel me-1"></i>Lọc
                 </button>
@@ -107,6 +132,18 @@
                         <i class="bi bi-x-lg"></i>
                     </a>
                 @endif
+            </div>
+            <div class="col-md-3">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light text-muted">Từ ngày</span>
+                    <input type="date" name="from_date" value="{{ $filters['from_date'] ?? '' }}" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light text-muted">Đến ngày</span>
+                    <input type="date" name="to_date" value="{{ $filters['to_date'] ?? '' }}" class="form-control">
+                </div>
             </div>
         </form>
     </div>
@@ -210,10 +247,14 @@
                         <label for="import_part_id" class="form-label fw-semibold">Phụ tùng <span class="text-danger">*</span></label>
                         <select name="part_id" id="import_part_id" class="form-select" required>
                             <option value="">-- Chọn phụ tùng cần nhập --</option>
-                            @foreach($parts as $p)
-                                <option value="{{ $p->id }}" {{ (string)($filters['part_id'] ?? '') === (string)$p->id ? 'selected' : '' }}>
-                                    [{{ $p->code }}] {{ $p->name }} (Hiện có: {{ $p->stock_quantity }} {{ $p->unit }})
-                                </option>
+                            @foreach($parts->groupBy('parent_category') as $parentCat => $partsList)
+                                <optgroup label="📂 {{ $parentCat }}">
+                                    @foreach($partsList as $p)
+                                        <option value="{{ $p->id }}" {{ (string)($filters['part_id'] ?? '') === (string)$p->id ? 'selected' : '' }}>
+                                            [{{ $p->code }}] {{ $p->name }} {{ $p->sub_category ? '(' . $p->sub_category . ') ' : '' }}(Hiện có: {{ $p->stock_quantity }} {{ $p->unit }})
+                                        </option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>
@@ -256,10 +297,14 @@
                         <label for="adjust_part_id" class="form-label fw-semibold">Phụ tùng <span class="text-danger">*</span></label>
                         <select name="part_id" id="adjust_part_id" class="form-select" required>
                             <option value="">-- Chọn phụ tùng cần điều chỉnh --</option>
-                            @foreach($parts as $p)
-                                <option value="{{ $p->id }}" {{ (string)($filters['part_id'] ?? '') === (string)$p->id ? 'selected' : '' }}>
-                                    [{{ $p->code }}] {{ $p->name }} (Hiện có: {{ $p->stock_quantity }} {{ $p->unit }})
-                                </option>
+                            @foreach($parts->groupBy('parent_category') as $parentCat => $partsList)
+                                <optgroup label="📂 {{ $parentCat }}">
+                                    @foreach($partsList as $p)
+                                        <option value="{{ $p->id }}" {{ (string)($filters['part_id'] ?? '') === (string)$p->id ? 'selected' : '' }}>
+                                            [{{ $p->code }}] {{ $p->name }} {{ $p->sub_category ? '(' . $p->sub_category . ') ' : '' }}(Hiện có: {{ $p->stock_quantity }} {{ $p->unit }})
+                                        </option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>

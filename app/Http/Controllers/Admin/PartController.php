@@ -39,6 +39,7 @@ class PartController extends Controller
     public function create(): View
     {
         $categories = $this->partService->getCategories();
+
         return view('admin.parts.create', compact('categories'));
     }
 
@@ -59,6 +60,7 @@ class PartController extends Controller
     public function edit(Part $part): View
     {
         $categories = $this->partService->getCategories();
+
         return view('admin.parts.edit', compact('part', 'categories'));
     }
 

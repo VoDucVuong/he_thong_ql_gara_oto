@@ -25,12 +25,12 @@ class StoreVehicleRequest extends FormRequest
     {
         return [
             'license_plate' => ['nullable', 'string', 'max:20'],
-            'brand'         => ['required', 'string', 'max:50'],
-            'model'         => ['required', 'string', 'max:50'],
-            'year'          => ['required', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
-            'color'         => ['required', 'string', 'max:30'],
-            'mileage'       => ['nullable', 'integer', 'min:0'],
-            'notes'         => ['nullable', 'string', 'max:500'],
+            'brand' => ['required', 'string', 'max:50'],
+            'model' => ['required', 'string', 'max:50'],
+            'year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
+            'color' => ['required', 'string', 'max:30'],
+            'mileage' => ['nullable', 'integer', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -39,7 +39,7 @@ class StoreVehicleRequest extends FormRequest
         return [
             'brand.required' => 'Vui lòng nhập hãng xe.',
             'model.required' => 'Vui lòng nhập dòng xe.',
-            'year.required'  => 'Vui lòng nhập năm sản xuất.',
+            'year.required' => 'Vui lòng nhập năm sản xuất.',
             'color.required' => 'Vui lòng nhập màu xe.',
         ];
     }

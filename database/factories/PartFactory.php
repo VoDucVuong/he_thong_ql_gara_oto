@@ -13,7 +13,7 @@ class PartFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => 'PT-' . strtoupper(fake()->unique()->bothify('??####')),
+            'code' => 'PT-'.strtoupper(fake()->unique()->bothify('??####')),
             'name' => fake()->randomElement([
                 'Lọc dầu nhớt động cơ',
                 'Dầu nhớt động cơ Fully Synthetic 5W-30 (4L)',

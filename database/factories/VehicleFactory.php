@@ -24,7 +24,7 @@ class VehicleFactory extends Factory
 
         $brand = fake()->randomElement(array_keys($brands));
         $model = fake()->randomElement($brands[$brand]);
-        $plateNumber = fake()->numberBetween(10, 99) . fake()->randomElement(['A', 'B', 'C', 'D', 'E', 'F']) . fake()->numberBetween(10000, 99999);
+        $plateNumber = fake()->numberBetween(10, 99).fake()->randomElement(['A', 'B', 'C', 'D', 'E', 'F']).fake()->numberBetween(10000, 99999);
 
         return [
             'customer_id' => Customer::factory(),

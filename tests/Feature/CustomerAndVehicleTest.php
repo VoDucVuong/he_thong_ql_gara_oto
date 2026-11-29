@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\RepairOrder;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\VehicleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,10 +15,15 @@ class CustomerAndVehicleTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $staff;
+
     protected User $customerUser1;
+
     protected User $customerUser2;
+
     protected Customer $customer1;
+
     protected Customer $customer2;
 
     protected function setUp(): void
@@ -25,33 +31,33 @@ class CustomerAndVehicleTest extends TestCase
         parent::setUp();
 
         $this->admin = User::factory()->create([
-            'role'   => 'admin',
+            'role' => 'admin',
             'status' => 'active',
         ]);
 
         $this->staff = User::factory()->create([
-            'role'   => 'staff',
+            'role' => 'staff',
             'status' => 'active',
         ]);
 
         $this->customerUser1 = User::factory()->create([
-            'role'   => 'customer',
+            'role' => 'customer',
             'status' => 'active',
         ]);
         $this->customer1 = Customer::factory()->create([
             'user_id' => $this->customerUser1->id,
-            'name'    => 'Khách Hàng Một',
-            'phone'   => '0901111222',
+            'name' => 'Khách Hàng Một',
+            'phone' => '0901111222',
         ]);
 
         $this->customerUser2 = User::factory()->create([
-            'role'   => 'customer',
+            'role' => 'customer',
             'status' => 'active',
         ]);
         $this->customer2 = Customer::factory()->create([
             'user_id' => $this->customerUser2->id,
-            'name'    => 'Khách Hàng Hai',
-            'phone'   => '0903333444',
+            'name' => 'Khách Hàng Hai',
+            'phone' => '0903333444',
         ]);
     }
 
@@ -61,14 +67,14 @@ class CustomerAndVehicleTest extends TestCase
     public function test_staff_can_create_customer_without_user_account(): void
     {
         $response = $this->actingAs($this->staff)->post(route('staff.customers.store'), [
-            'name'    => 'Nguyễn Văn Vãng Lai',
-            'phone'   => '0988776655',
+            'name' => 'Nguyễn Văn Vãng Lai',
+            'phone' => '0988776655',
             'address' => '123 Lê Lợi, Q1',
         ]);
 
         $this->assertDatabaseHas('customers', [
-            'name'    => 'Nguyễn Văn Vãng Lai',
-            'phone'   => '0988776655',
+            'name' => 'Nguyễn Văn Vãng Lai',
+            'phone' => '0988776655',
             'user_id' => null,
         ]);
 
@@ -84,10 +90,10 @@ class CustomerAndVehicleTest extends TestCase
     public function test_license_plate_normalization_and_search(): void
     {
         $vehicle = Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59A-123.45',
-            'brand'         => 'Toyota',
-            'model'         => 'Vios',
+            'brand' => 'Toyota',
+            'model' => 'Vios',
         ]);
 
         // Kiểm tra lưu trong DB đã được chuẩn hóa bỏ ký tự đặc biệt
@@ -116,22 +122,22 @@ class CustomerAndVehicleTest extends TestCase
     public function test_temp_plate_generation_for_vehicles_without_plate(): void
     {
         $v1 = $this->actingAs($this->staff)->post(route('staff.vehicles.store'), [
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '',
-            'brand'         => 'VinFast',
-            'model'         => 'VF8',
-            'year'          => 2024,
-            'color'         => 'Trắng',
+            'brand' => 'VinFast',
+            'model' => 'VF8',
+            'year' => 2024,
+            'color' => 'Trắng',
         ]);
         $v1->assertSessionHasNoErrors();
 
         $v2 = $this->actingAs($this->staff)->post(route('staff.vehicles.store'), [
-            'customer_id'   => $this->customer2->id,
+            'customer_id' => $this->customer2->id,
             'license_plate' => '',
-            'brand'         => 'Hyundai',
-            'model'         => 'Accent',
-            'year'          => 2023,
-            'color'         => 'Đen',
+            'brand' => 'Hyundai',
+            'model' => 'Accent',
+            'year' => 2023,
+            'color' => 'Đen',
         ]);
         $v2->assertSessionHasNoErrors();
 
@@ -145,17 +151,17 @@ class CustomerAndVehicleTest extends TestCase
     public function test_cannot_create_duplicate_license_plate(): void
     {
         Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '51H-999.99',
         ]);
 
         $response = $this->actingAs($this->staff)->post(route('staff.vehicles.store'), [
-            'customer_id'   => $this->customer2->id,
+            'customer_id' => $this->customer2->id,
             'license_plate' => '51h 999 99', // Cùng biển số dưới dạng gõ khác
-            'brand'         => 'Mazda',
-            'model'         => 'CX-5',
-            'year'          => 2022,
-            'color'         => 'Đỏ',
+            'brand' => 'Mazda',
+            'model' => 'CX-5',
+            'year' => 2022,
+            'color' => 'Đỏ',
         ]);
 
         $response->assertSessionHasErrors(['license_plate']);
@@ -167,7 +173,7 @@ class CustomerAndVehicleTest extends TestCase
     public function test_transfer_vehicle_owner_records_history(): void
     {
         $vehicle = Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59B1-8888',
         ]);
 
@@ -179,10 +185,10 @@ class CustomerAndVehicleTest extends TestCase
         $this->assertEquals($this->customer2->id, $vehicle->fresh()->customer_id);
 
         $this->assertDatabaseHas('vehicle_owner_histories', [
-            'vehicle_id'      => $vehicle->id,
+            'vehicle_id' => $vehicle->id,
             'old_customer_id' => $this->customer1->id,
             'new_customer_id' => $this->customer2->id,
-            'changed_by'      => $this->staff->id,
+            'changed_by' => $this->staff->id,
         ]);
     }
 
@@ -193,8 +199,8 @@ class CustomerAndVehicleTest extends TestCase
     {
         // 1. Admin thêm khách hàng mới
         $custRes = $this->actingAs($this->admin)->post(route('admin.customers.store'), [
-            'name'    => 'Trần Admin Khách',
-            'phone'   => '0912345678',
+            'name' => 'Trần Admin Khách',
+            'phone' => '0912345678',
             'address' => 'Hà Nội',
         ]);
         $custRes->assertRedirect(route('admin.customers.index'));
@@ -203,12 +209,12 @@ class CustomerAndVehicleTest extends TestCase
 
         // 2. Admin thêm xe mới
         $vehRes = $this->actingAs($this->admin)->post(route('admin.vehicles.store'), [
-            'customer_id'   => $newCust->id,
+            'customer_id' => $newCust->id,
             'license_plate' => '30F-12345',
-            'brand'         => 'Ford',
-            'model'         => 'Ranger',
-            'year'          => 2020,
-            'color'         => 'Bạc',
+            'brand' => 'Ford',
+            'model' => 'Ranger',
+            'year' => 2020,
+            'color' => 'Bạc',
         ]);
         $vehRes->assertRedirect(route('admin.vehicles.index'));
         $vehicle = Vehicle::where('license_plate', '30F12345')->first();
@@ -217,10 +223,10 @@ class CustomerAndVehicleTest extends TestCase
         // 3. Admin sửa xe (ví dụ đổi biển số xe cũ đã thanh lý để nhả biển)
         $this->actingAs($this->admin)->put(route('admin.vehicles.update', $vehicle), [
             'license_plate' => '30F-99999',
-            'brand'         => 'Ford',
-            'model'         => 'Ranger Wildtrak',
-            'year'          => 2020,
-            'color'         => 'Cam',
+            'brand' => 'Ford',
+            'model' => 'Ranger Wildtrak',
+            'year' => 2020,
+            'color' => 'Cam',
         ]);
         $this->assertEquals('30F99999', $vehicle->fresh()->license_plate);
 
@@ -247,7 +253,7 @@ class CustomerAndVehicleTest extends TestCase
     public function test_cannot_delete_customer_with_active_vehicles(): void
     {
         Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59X-11111',
         ]);
 
@@ -262,17 +268,17 @@ class CustomerAndVehicleTest extends TestCase
     public function test_cannot_delete_vehicle_with_incomplete_repair_order(): void
     {
         $vehicle = Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59X-22222',
         ]);
 
         RepairOrder::create([
-            'code'                => 'RO-202610-000001',
-            'vehicle_id'          => $vehicle->id,
-            'customer_id'         => $this->customer1->id,
+            'code' => 'RO-202610-000001',
+            'vehicle_id' => $vehicle->id,
+            'customer_id' => $this->customer1->id,
             'symptom_description' => 'Xe kêu to ở động cơ',
-            'status'              => 'in_progress', // Chưa giao
-            'received_at'         => now(),
+            'status' => 'in_progress', // Chưa giao
+            'received_at' => now(),
         ]);
 
         $response = $this->actingAs($this->admin)->delete(route('admin.vehicles.destroy', $vehicle));
@@ -286,12 +292,12 @@ class CustomerAndVehicleTest extends TestCase
     public function test_cannot_restore_vehicle_if_plate_is_in_use(): void
     {
         $active = Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59T-88888',
         ]);
 
         $trashed = Vehicle::factory()->create([
-            'customer_id'   => $this->customer2->id,
+            'customer_id' => $this->customer2->id,
             'license_plate' => '59T-99999',
         ]);
         $trashed->delete();
@@ -299,7 +305,7 @@ class CustomerAndVehicleTest extends TestCase
         // Giả lập xe đã ẩn có biển trùng với xe đang hoạt động
         $trashed->license_plate = $active->license_plate;
 
-        $service = app(\App\Services\VehicleService::class);
+        $service = app(VehicleService::class);
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage("Biển số {$active->license_plate} đã được sử dụng bởi xe khác. Vui lòng đổi biển số trước khi khôi phục.");
@@ -313,7 +319,7 @@ class CustomerAndVehicleTest extends TestCase
     public function test_staff_cannot_edit_or_delete_customers_or_vehicles(): void
     {
         $vehicle = Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59Z-99999',
         ]);
 
@@ -336,12 +342,12 @@ class CustomerAndVehicleTest extends TestCase
     public function test_customer_cannot_view_other_customers_vehicle(): void
     {
         $vehicle1 = Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59C-11111',
         ]);
 
         $vehicle2 = Vehicle::factory()->create([
-            'customer_id'   => $this->customer2->id,
+            'customer_id' => $this->customer2->id,
             'license_plate' => '59C-22222',
         ]);
 
@@ -362,17 +368,17 @@ class CustomerAndVehicleTest extends TestCase
     {
         // Xe thuộc Customer 2
         Vehicle::factory()->create([
-            'customer_id'   => $this->customer2->id,
+            'customer_id' => $this->customer2->id,
             'license_plate' => '51K-888.88',
         ]);
 
         // Customer 1 cố gắng thêm xe có biển số đó
         $response = $this->actingAs($this->customerUser1)->post(route('customer.vehicles.store'), [
             'license_plate' => '51k 888 88',
-            'brand'         => 'Honda',
-            'model'         => 'CR-V',
-            'year'          => 2021,
-            'color'         => 'Trắng',
+            'brand' => 'Honda',
+            'model' => 'CR-V',
+            'year' => 2021,
+            'color' => 'Trắng',
         ]);
 
         $response->assertSessionHas('error', 'Biển số này đã được đăng ký bởi khách hàng khác. Vui lòng liên hệ gara để được hỗ trợ.');
@@ -384,7 +390,7 @@ class CustomerAndVehicleTest extends TestCase
     public function test_vehicle_show_back_button_routes(): void
     {
         $vehicle = Vehicle::factory()->create([
-            'customer_id'   => $this->customer1->id,
+            'customer_id' => $this->customer1->id,
             'license_plate' => '59Q-77777',
         ]);
 

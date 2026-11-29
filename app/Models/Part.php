@@ -65,4 +65,36 @@ class Part extends Model
     {
         return $query->whereColumn('stock_quantity', '<=', 'minimum_stock');
     }
+
+    /**
+     * Tên hạng mục cha (cấp 1)
+     */
+    public function getParentCategoryAttribute(): string
+    {
+        $cat = $this->category ?? 'Khác';
+        if (str_contains($cat, '>')) {
+            return trim(explode('>', $cat)[0]);
+        }
+        if (str_contains($cat, '/')) {
+            return trim(explode('/', $cat)[0]);
+        }
+
+        return $cat;
+    }
+
+    /**
+     * Tên hạng mục con (cấp 2) nếu có
+     */
+    public function getSubCategoryAttribute(): string
+    {
+        $cat = $this->category ?? '';
+        if (str_contains($cat, '>')) {
+            return trim(explode('>', $cat)[1] ?? '');
+        }
+        if (str_contains($cat, '/')) {
+            return trim(explode('/', $cat)[1] ?? '');
+        }
+
+        return '';
+    }
 }

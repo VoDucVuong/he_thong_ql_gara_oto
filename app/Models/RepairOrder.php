@@ -94,7 +94,7 @@ class RepairOrder extends Model
      */
     public function canBeEdited(): bool
     {
-        return !$this->isTerminal();
+        return ! $this->isTerminal();
     }
 
     /**
@@ -103,8 +103,24 @@ class RepairOrder extends Model
     public function hasCompleteIntake(): bool
     {
         return $this->odometer_in !== null
-            && !empty($this->fuel_level)
-            && !empty($this->condition_notes);
+            && ! empty($this->fuel_level)
+            && ! empty($this->condition_notes);
+    }
+
+    /**
+     * Nhãn tiếng Việt cho một mã trạng thái bất kỳ
+     */
+    public static function labelForStatus(?string $status): string
+    {
+        return match ($status) {
+            'received' => 'Đã tiếp nhận',
+            'in_progress' => 'Đang sửa chữa',
+            'waiting_parts' => 'Chờ phụ tùng',
+            'completed' => 'Đã sửa xong',
+            'delivered' => 'Đã bàn giao xe',
+            'cancelled' => 'Đã hủy',
+            default => (string) $status,
+        };
     }
 
     /**
@@ -112,15 +128,7 @@ class RepairOrder extends Model
      */
     public function statusLabel(): string
     {
-        return match ($this->status) {
-            'received' => 'Đã tiếp nhận',
-            'in_progress' => 'Đang sửa chữa',
-            'waiting_parts' => 'Chờ phụ tùng',
-            'completed' => 'Đã sửa xong',
-            'delivered' => 'Đã bàn giao xe',
-            'cancelled' => 'Đã hủy',
-            default => $this->status,
-        };
+        return self::labelForStatus($this->status);
     }
 
     /**

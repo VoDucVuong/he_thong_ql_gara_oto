@@ -12,9 +12,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $database = config('database.connections.mysql.database');
-        if (!str_ends_with((string)$database, '_test')) {
+        if (! str_ends_with((string) $database, '_test')) {
             throw new RuntimeException("CẢNH BÁO AN TOÀN: Test chỉ được chạy trên database kết thúc bằng '_test'. Database hiện tại: {$database}");
         }
     }
 }
-

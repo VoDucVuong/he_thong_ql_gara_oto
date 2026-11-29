@@ -14,7 +14,6 @@ use App\Models\RepairOrderPart;
 use App\Models\RepairOrderService;
 use App\Models\RepairOrderStatusHistory;
 use App\Models\Service;
-use App\Models\SymptomKnowledgeBase;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleOwnerHistory;
@@ -160,52 +159,235 @@ class DatabaseSeeder extends Seeder
             'created_at' => $now->copy()->subDays(10),
         ]);
 
-        // 4. TẠO DỊCH VỤ (SERVICES)
+        // 4. TẠO DỊCH VỤ (SERVICES) - PHÂN CẤP THEO HỆ THỐNG CHA & CON
+        // Nhóm 1: Động cơ & Nhiên liệu
         $serviceOil = Service::create([
             'name' => 'Thay dầu động cơ & lọc dầu',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
             'description' => 'Xả dầu cũ, thay long đền ốc rốn xả, thay lọc dầu mới và châm dầu động cơ mới đúng dung tích',
             'price' => 200000,
             'estimated_minutes' => 30,
             'status' => 'active',
         ]);
 
+        Service::create([
+            'name' => 'Súc rửa cặn buồng dầu động cơ (Engine Flush)',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
+            'description' => 'Tuần hoàn dung dịch tẩy rửa làm sạch cặn bùn vec-ni bám trong vách máy trước khi thay dầu mới',
+            'price' => 180000,
+            'estimated_minutes' => 25,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Vệ sinh kim phun điện tử & buồng đốt bằng máy siêu âm',
+            'category' => 'Động cơ & Nhiên liệu > Vệ sinh & Kim phun',
+            'description' => 'Tháo kim phun kiểm tra lưu lượng phun, tẩy cặn carbon trong buồng đốt giúp êm máy và tiết kiệm xăng',
+            'price' => 350000,
+            'estimated_minutes' => 45,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Vệ sinh họng hút, bướm ga & cảm biến gió MAF',
+            'category' => 'Động cơ & Nhiên liệu > Vệ sinh & Kim phun',
+            'description' => 'Làm sạch muội than bám quanh bướm ga điện tử, reset thông số vị trí bướm ga về tiêu chuẩn xuất xưởng',
+            'price' => 150000,
+            'estimated_minutes' => 20,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Súc rửa két nước & thay nước làm mát tuần hoàn',
+            'category' => 'Động cơ & Nhiên liệu > Làm mát & Dây đai',
+            'description' => 'Xả sạch dung dịch làm mát cũ, xúc rửa két nước tản nhiệt và châm nước làm mát hữu cơ tuổi thọ cao',
+            'price' => 250000,
+            'estimated_minutes' => 40,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Thay thế dây curoa tổng & cụm tăng bi tì tự động',
+            'category' => 'Động cơ & Nhiên liệu > Làm mát & Dây đai',
+            'description' => 'Kiểm tra độ chùng, nứt vỡ dây curoa phụ kiện, thay mới dây curoa và bi tì định hướng',
+            'price' => 300000,
+            'estimated_minutes' => 60,
+            'status' => 'active',
+        ]);
+
+        // Nhóm 2: Hệ thống Phanh & An toàn
         $serviceBrake = Service::create([
             'name' => 'Bảo dưỡng hệ thống phanh 4 bánh',
+            'category' => 'Hệ thống Phanh & An toàn > Bảo dưỡng & Má phanh',
             'description' => 'Vệ sinh cùm phanh, tra mỡ ắc phanh, làm sạch bề mặt đĩa phanh và má phanh',
             'price' => 450000,
             'estimated_minutes' => 60,
             'status' => 'active',
         ]);
 
+        Service::create([
+            'name' => 'Láng đĩa phanh 2 bánh trước bằng máy tự động',
+            'category' => 'Hệ thống Phanh & An toàn > Bảo dưỡng & Má phanh',
+            'description' => 'Khắc phục tình trạng gợn sóng đĩa phanh gây rung vô lăng khi đạp phanh ở tốc độ cao',
+            'price' => 300000,
+            'estimated_minutes' => 45,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Thay má phanh đĩa & căn chỉnh cùm phanh',
+            'category' => 'Hệ thống Phanh & An toàn > Bảo dưỡng & Má phanh',
+            'description' => 'Lắp đặt má phanh đĩa mới, xịt dung dịch chống rít ồn và căn chỉnh khe hở má phanh',
+            'price' => 200000,
+            'estimated_minutes' => 30,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Thay dầu phanh tuần hoàn bằng máy hút chân không',
+            'category' => 'Hệ thống Phanh & An toàn > Thủy lực & Dầu phanh',
+            'description' => 'Xả bọt khí và thay dầu phanh DOT4 tuần hoàn trên cả 4 đường ống thủy lực phanh',
+            'price' => 250000,
+            'estimated_minutes' => 35,
+            'status' => 'active',
+        ]);
+
+        // Nhóm 3: Hệ thống Gầm & Treo
         $serviceAlign = Service::create([
             'name' => 'Cân chỉnh góc đặt bánh xe',
+            'category' => 'Hệ thống Gầm & Treo > Góc đặt & Cân lốp',
             'description' => 'Cân chỉnh độ chụm và góc camber bằng máy quang học chuyên dụng',
             'price' => 500000,
             'estimated_minutes' => 45,
             'status' => 'active',
         ]);
 
+        Service::create([
+            'name' => 'Cân bằng động 4 bánh & đảo lốp định kỳ',
+            'category' => 'Hệ thống Gầm & Treo > Góc đặt & Cân lốp',
+            'description' => 'Dán chì cân bằng động từng bánh xe chống rung vô lăng ở dải tốc độ 80-120km/h',
+            'price' => 200000,
+            'estimated_minutes' => 30,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Ép thay thế cao su càng A & cao su chân máy',
+            'category' => 'Hệ thống Gầm & Treo > Khung gầm & Giảm xóc',
+            'description' => 'Sử dụng máy ép thủy lực thay ống lót cao su bị lão hóa nứt vỡ, triệt tiêu tiếng lục cục dưới gầm',
+            'price' => 400000,
+            'estimated_minutes' => 90,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Thay thế cụm giảm xóc phuộc nhún trước/sau',
+            'category' => 'Hệ thống Gầm & Treo > Khung gầm & Giảm xóc',
+            'description' => 'Tháo dỡ lò xo, thay phuộc nhún mới, bát bèo và đệm cao su tì lò xo',
+            'price' => 350000,
+            'estimated_minutes' => 60,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Bảo dưỡng & phục hồi thước lái điện',
+            'category' => 'Hệ thống Gầm & Treo > Khung gầm & Giảm xóc',
+            'description' => 'Khử độ rơ bạc thước lái điện, bôi mỡ bảo dưỡng thanh răng và kiểm tra motor trợ lực lái',
+            'price' => 800000,
+            'estimated_minutes' => 120,
+            'status' => 'active',
+        ]);
+
+        // Nhóm 4: Điều hòa & Không khí
         $serviceAc = Service::create([
             'name' => 'Bảo dưỡng & nạp gas điều hòa ô tô',
+            'category' => 'Điều hòa & Không khí > Gas & Dầu lạnh',
             'description' => 'Kiểm tra rò rỉ, hút chân không, nạp gas R134a và thay dầu lốc lạnh',
             'price' => 800000,
             'estimated_minutes' => 60,
             'status' => 'active',
         ]);
 
+        Service::create([
+            'name' => 'Vệ sinh nội soi giàn lạnh bằng bọt sinh học',
+            'category' => 'Điều hòa & Không khí > Vệ sinh & Dàn lạnh',
+            'description' => 'Nội soi camera luồn vào họng gió, xịt bọt tẩy rửa khử mùi hôi nấm mốc không cần tháo taplo',
+            'price' => 450000,
+            'estimated_minutes' => 40,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Thay lọc gió điều hòa kháng khuẩn PM2.5',
+            'category' => 'Điều hòa & Không khí > Vệ sinh & Dàn lạnh',
+            'description' => 'Tháo hộp cốp phụ, vệ sinh hộp quạt gió và thay tấm lọc gió than hoạt tính mới',
+            'price' => 50000,
+            'estimated_minutes' => 15,
+            'status' => 'active',
+        ]);
+
+        // Nhóm 5: Hệ thống Điện & Điện tử
         $serviceElectrical = Service::create([
             'name' => 'Chẩn đoán toàn diện hệ thống điện',
+            'category' => 'Hệ thống Điện & Điện tử > Chẩn đoán & ECU',
             'description' => 'Đọc lỗi chuyên sâu bằng máy quét OBD-II, kiểm tra mạng CAN và cảm biến',
             'price' => 300000,
             'estimated_minutes' => 45,
             'status' => 'active',
         ]);
 
-        // 5. TẠO PHỤ TÙNG (PARTS) & GIAO DỊCH KHO
+        Service::create([
+            'name' => 'Kiểm tra đo nội trở bình & thay thế ắc quy',
+            'category' => 'Hệ thống Điện & Điện tử > Ắc quy & Máy phát',
+            'description' => 'Kiểm tra dòng khởi động CCA bằng máy test chuyên dụng, thay ắc quy mới và xịt mỡ bảo vệ cực',
+            'price' => 100000,
+            'estimated_minutes' => 20,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Bảo dưỡng & thay chổi than máy phát / củ đề',
+            'category' => 'Hệ thống Điện & Điện tử > Ắc quy & Máy phát',
+            'description' => 'Rà cổ góp, thay chổi than và vòng bi máy phát điện đảm bảo dòng sạc ổn định cho bình ắc quy',
+            'price' => 350000,
+            'estimated_minutes' => 60,
+            'status' => 'active',
+        ]);
+
+        // Nhóm 6: Chăm sóc Xe & Làm đẹp
+        Service::create([
+            'name' => 'Vệ sinh khoang máy chuyên sâu bằng hơi nước nóng',
+            'category' => 'Chăm sóc Xe & Làm đẹp > Vệ sinh & Chi tiết',
+            'description' => 'Dùng máy hơi nước nhiệt độ cao làm sạch dầu mỡ an toàn cho các giắc cắm điện tử và dưỡng bóng nhựa',
+            'price' => 400000,
+            'estimated_minutes' => 60,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Khử mùi & diệt khuẩn ozone nội thất ô tô',
+            'category' => 'Chăm sóc Xe & Làm đẹp > Vệ sinh & Chi tiết',
+            'description' => 'Chạy máy sục khí ozone khử sạch mùi ẩm mốc, khói thuốc và vi khuẩn bám trong ghế nỉ, da',
+            'price' => 200000,
+            'estimated_minutes' => 30,
+            'status' => 'active',
+        ]);
+
+        Service::create([
+            'name' => 'Đánh bóng hiệu chỉnh sơn 3 bước & Phủ Ceramic',
+            'category' => 'Chăm sóc Xe & Làm đẹp > Đồng sơn & Phục hồi',
+            'description' => 'Xóa xước xoáy mạng nhện, hiệu chỉnh độ bóng sâu và phủ lớp gốm Ceramic 9H bảo vệ bề mặt sơn',
+            'price' => 2500000,
+            'estimated_minutes' => 240,
+            'status' => 'active',
+        ]);
+
+        // 5. TẠO PHỤ TÙNG (PARTS) & GIAO DỊCH KHO - PHÂN CẤP THEO HỆ THỐNG CHA & CON
+        // Nhóm 1: Động cơ & Nhiên liệu
         $partOil = Part::create([
             'code' => 'PT-OIL-01',
             'name' => 'Dầu nhớt Castrol Magnatec 5W-30 (Can 4L)',
-            'category' => 'Động cơ',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
             'supplier' => 'Castrol Việt Nam',
             'price' => 650000,
             'stock_quantity' => 20,
@@ -214,10 +396,34 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
+        Part::create([
+            'code' => 'PT-OIL-02',
+            'name' => 'Dầu nhớt Mobil 1 Advanced Fuel Economy 0W-20 (Can 4L)',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
+            'supplier' => 'Mobil 1 Việt Nam',
+            'price' => 850000,
+            'stock_quantity' => 15,
+            'minimum_stock' => 4,
+            'unit' => 'Can',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-OIL-03',
+            'name' => 'Dầu hộp số tự động Mobil ATF Multi-Vehicle (Chai 1L)',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
+            'supplier' => 'Mobil 1 Việt Nam',
+            'price' => 220000,
+            'stock_quantity' => 30,
+            'minimum_stock' => 8,
+            'unit' => 'Chai',
+            'status' => 'active',
+        ]);
+
         $partOilFilter = Part::create([
             'code' => 'PT-FLT-01',
             'name' => 'Lọc dầu nhớt động cơ Toyota/Lexus OEM',
-            'category' => 'Động cơ',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
             'supplier' => 'Denso Auto Parts',
             'price' => 120000,
             'stock_quantity' => 35,
@@ -226,10 +432,71 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
+        Part::create([
+            'code' => 'PT-FLT-02',
+            'name' => 'Lọc gió động cơ Hyundai Tucson / Kia Sportage OEM',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
+            'supplier' => 'Mobis Hyundai',
+            'price' => 180000,
+            'stock_quantity' => 18,
+            'minimum_stock' => 5,
+            'unit' => 'Cái',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-FLT-03',
+            'name' => 'Lọc nhiên liệu / xăng Denso chính hãng',
+            'category' => 'Động cơ & Nhiên liệu > Bôi trơn & Bộ lọc',
+            'supplier' => 'Denso Auto Parts',
+            'price' => 320000,
+            'stock_quantity' => 10,
+            'minimum_stock' => 3,
+            'unit' => 'Cái',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-IGN-01',
+            'name' => 'Bugi Iridium Denso TT Power (Hộp 4 cái)',
+            'category' => 'Động cơ & Nhiên liệu > Đánh lửa & Khởi động',
+            'supplier' => 'Denso Auto Parts',
+            'price' => 480000,
+            'stock_quantity' => 25,
+            'minimum_stock' => 6,
+            'unit' => 'Hộp',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-BEL-01',
+            'name' => 'Dây curoa tổng 6PK2100 Bando',
+            'category' => 'Động cơ & Nhiên liệu > Làm mát & Dây đai',
+            'supplier' => 'Bando Chemical',
+            'price' => 350000,
+            'stock_quantity' => 14,
+            'minimum_stock' => 4,
+            'unit' => 'Sợi',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-CLT-01',
+            'name' => 'Nước làm mát động cơ pha sẵn Prestone LongLife (Can 4L)',
+            'category' => 'Động cơ & Nhiên liệu > Làm mát & Dây đai',
+            'supplier' => 'Prestone USA',
+            'price' => 220000,
+            'stock_quantity' => 20,
+            'minimum_stock' => 5,
+            'unit' => 'Can',
+            'status' => 'active',
+        ]);
+
+        // Nhóm 2: Hệ thống Phanh & An toàn
         $partBrakePad = Part::create([
             'code' => 'PT-BRK-01',
             'name' => 'Bộ má phanh đĩa trước Brembo Ceramics',
-            'category' => 'Phanh',
+            'category' => 'Hệ thống Phanh & An toàn > Má phanh & Guốc phanh',
             'supplier' => 'Brembo',
             'price' => 950000,
             'stock_quantity' => 12,
@@ -238,15 +505,235 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
+        Part::create([
+            'code' => 'PT-BRK-02',
+            'name' => 'Bộ má phanh đĩa sau Akebono Nhật Bản',
+            'category' => 'Hệ thống Phanh & An toàn > Má phanh & Guốc phanh',
+            'supplier' => 'Akebono Brake',
+            'price' => 750000,
+            'stock_quantity' => 10,
+            'minimum_stock' => 4,
+            'unit' => 'Bộ',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-BRK-03',
+            'name' => 'Đĩa phanh trước thông gió Bosch chính hãng',
+            'category' => 'Hệ thống Phanh & An toàn > Đĩa phanh & Dầu phanh',
+            'supplier' => 'Bosch',
+            'price' => 1200000,
+            'stock_quantity' => 6,
+            'minimum_stock' => 2,
+            'unit' => 'Cái',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-BRK-04',
+            'name' => 'Dầu phanh tổng hợp Castrol Brake Fluid DOT 4 (Chai 1L)',
+            'category' => 'Hệ thống Phanh & An toàn > Đĩa phanh & Dầu phanh',
+            'supplier' => 'Castrol Việt Nam',
+            'price' => 160000,
+            'stock_quantity' => 24,
+            'minimum_stock' => 6,
+            'unit' => 'Chai',
+            'status' => 'active',
+        ]);
+
+        // Nhóm 3: Hệ thống Gầm & Treo
+        Part::create([
+            'code' => 'PT-SUS-01',
+            'name' => 'Rô-tuyn thanh cân bằng trước CTR Hàn Quốc',
+            'category' => 'Hệ thống Gầm & Treo > Rô-tuyn & Thước lái',
+            'supplier' => 'CTR Korea',
+            'price' => 320000,
+            'stock_quantity' => 16,
+            'minimum_stock' => 4,
+            'unit' => 'Cái',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-SUS-02',
+            'name' => 'Bộ cao su càng A dưới Toyota Camry/Corolla OEM',
+            'category' => 'Hệ thống Gầm & Treo > Giảm xóc & Lò xo',
+            'supplier' => 'Denso Auto Parts',
+            'price' => 280000,
+            'stock_quantity' => 15,
+            'minimum_stock' => 5,
+            'unit' => 'Bộ',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-SUS-03',
+            'name' => 'Rô-tuyn lái trong / lái ngoài 555 Nhật Bản',
+            'category' => 'Hệ thống Gầm & Treo > Rô-tuyn & Thước lái',
+            'supplier' => 'Three Five 555',
+            'price' => 420000,
+            'stock_quantity' => 12,
+            'minimum_stock' => 4,
+            'unit' => 'Cái',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-SUS-04',
+            'name' => 'Cặp giảm xóc phuộc nhún trước KYB Excel-G',
+            'category' => 'Hệ thống Gầm & Treo > Giảm xóc & Lò xo',
+            'supplier' => 'KYB Japan',
+            'price' => 2800000,
+            'stock_quantity' => 4,
+            'minimum_stock' => 2,
+            'unit' => 'Cặp',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-TYR-01',
+            'name' => 'Lốp ô tô Michelin Primacy 4 215/55R17',
+            'category' => 'Hệ thống Gầm & Treo > Lốp xe & Cân mâm',
+            'supplier' => 'Michelin',
+            'price' => 2650000,
+            'stock_quantity' => 8,
+            'minimum_stock' => 4,
+            'unit' => 'Quả',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-TYR-02',
+            'name' => 'Van cảm biến áp suất lốp van trong Steelmate',
+            'category' => 'Hệ thống Gầm & Treo > Lốp xe & Cân mâm',
+            'supplier' => 'Steelmate',
+            'price' => 450000,
+            'stock_quantity' => 16,
+            'minimum_stock' => 4,
+            'unit' => 'Cái',
+            'status' => 'active',
+        ]);
+
+        // Nhóm 4: Điều hòa & Không khí
         $partCabinFilter = Part::create([
             'code' => 'PT-AC-01',
             'name' => 'Lọc gió điều hòa than hoạt tính Bosch',
-            'category' => 'Điều hòa',
+            'category' => 'Điều hòa & Không khí > Lọc gió & Dàn lạnh',
             'supplier' => 'Bosch',
             'price' => 280000,
             'stock_quantity' => 25,
             'minimum_stock' => 5,
             'unit' => 'Cái',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-AC-02',
+            'name' => 'Bình gas lạnh R134a Dupont Suva Mỹ (Bình 13.6kg)',
+            'category' => 'Điều hòa & Không khí > Gas & Dầu lốc lạnh',
+            'supplier' => 'DuPont Chem',
+            'price' => 1850000,
+            'stock_quantity' => 5,
+            'minimum_stock' => 2,
+            'unit' => 'Bình',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-AC-03',
+            'name' => 'Dầu bôi trơn lốc lạnh điều hòa Denso PAG 46 (Chai 250ml)',
+            'category' => 'Điều hòa & Không khí > Gas & Dầu lốc lạnh',
+            'supplier' => 'Denso Auto Parts',
+            'price' => 220000,
+            'stock_quantity' => 12,
+            'minimum_stock' => 4,
+            'unit' => 'Chai',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-AC-04',
+            'name' => 'Chai bọt xịt vệ sinh giàn lạnh Wurth Evaporator 300ml',
+            'category' => 'Điều hòa & Không khí > Lọc gió & Dàn lạnh',
+            'supplier' => 'Wurth Germany',
+            'price' => 280000,
+            'stock_quantity' => 18,
+            'minimum_stock' => 6,
+            'unit' => 'Chai',
+            'status' => 'active',
+        ]);
+
+        // Nhóm 5: Hệ thống Điện & Điện tử
+        Part::create([
+            'code' => 'PT-ELE-01',
+            'name' => 'Bình ắc quy khô GS MF 12V-60Ah cọc chìm DIN60',
+            'category' => 'Hệ thống Điện & Điện tử > Bình Ắc quy & Máy phát',
+            'supplier' => 'GS Battery Việt Nam',
+            'price' => 1450000,
+            'stock_quantity' => 10,
+            'minimum_stock' => 3,
+            'unit' => 'Bình',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-ELE-02',
+            'name' => 'Bình ắc quy Varta EFB 12V-70Ah hỗ trợ i-Stop/Start-Stop',
+            'category' => 'Hệ thống Điện & Điện tử > Bình Ắc quy & Máy phát',
+            'supplier' => 'Varta Batteries',
+            'price' => 2300000,
+            'stock_quantity' => 6,
+            'minimum_stock' => 2,
+            'unit' => 'Bình',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-ELE-03',
+            'name' => 'Cặp bóng đèn pha LED Philips Ultinon Essential H7/H11',
+            'category' => 'Hệ thống Điện & Điện tử > Đèn & Thiết bị cảm biến',
+            'supplier' => 'Philips Auto',
+            'price' => 1100000,
+            'stock_quantity' => 14,
+            'minimum_stock' => 4,
+            'unit' => 'Hộp',
+            'status' => 'active',
+        ]);
+
+        // Nhóm 6: Chăm sóc Xe & Thân vỏ
+        Part::create([
+            'code' => 'PT-WIP-01',
+            'name' => 'Cặp cần gạt mưa silicon mềm Bosch Aerotwin 24/16 inch',
+            'category' => 'Chăm sóc Xe & Thân vỏ > Chăm sóc & Vệ sinh',
+            'supplier' => 'Bosch',
+            'price' => 350000,
+            'stock_quantity' => 28,
+            'minimum_stock' => 6,
+            'unit' => 'Cặp',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-DET-01',
+            'name' => 'Dung dịch nước rửa kính đậm đặc Wurth 32ml',
+            'category' => 'Chăm sóc Xe & Thân vỏ > Chăm sóc & Vệ sinh',
+            'supplier' => 'Wurth Germany',
+            'price' => 45000,
+            'stock_quantity' => 50,
+            'minimum_stock' => 10,
+            'unit' => 'Tuýp',
+            'status' => 'active',
+        ]);
+
+        Part::create([
+            'code' => 'PT-DET-02',
+            'name' => 'Chai xịt bóng sơn & chống bám nước Sonax Xtreme Ceramic 750ml',
+            'category' => 'Chăm sóc Xe & Thân vỏ > Chăm sóc & Vệ sinh',
+            'supplier' => 'Sonax Germany',
+            'price' => 380000,
+            'stock_quantity' => 12,
+            'minimum_stock' => 3,
+            'unit' => 'Chai',
             'status' => 'active',
         ]);
 
@@ -275,41 +762,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 6. TẠO TRI THỨC AI (SYMPTOM KNOWLEDGE BASE) + SYMPTOM_SERVICES
-        $kb1 = SymptomKnowledgeBase::create([
-            'symptom' => 'Xe phát ra tiếng rít két két khi phanh ở bánh trước',
-            'possible_cause' => 'Má phanh đã mòn hết lớp ma sát chạm cảnh báo kim loại, đĩa phanh dơ hoặc xước',
-            'recommended_service' => 'Bảo dưỡng hệ thống phanh 4 bánh, thay thế má phanh nếu dưới độ dày 3mm',
-            'category' => 'brake',
-            'severity' => 'high',
-            'keywords' => 'tiếng rít, đạp phanh, mòn má phanh, kẹt phanh',
-            'notes' => 'Cần xử lý sớm tránh làm xước hỏng đĩa phanh',
-            'status' => 'active',
-        ]);
-        $kb1->services()->attach($serviceBrake->id);
-
-        $kb2 = SymptomKnowledgeBase::create([
-            'symptom' => 'Điều hòa chỉ có gió thổi nhưng không mát, có mùi ẩm mốc khi khởi động',
-            'possible_cause' => 'Lọc gió điều hòa bị nghẹt bụi bẩn, hệ thống bị hao hụt gas lạnh hoặc giàn lạnh đóng cặn',
-            'recommended_service' => 'Thay lọc gió điều hòa than hoạt tính, vệ sinh giàn lạnh và nạp bổ sung gas lạnh',
-            'category' => 'air_conditioning',
-            'severity' => 'medium',
-            'keywords' => 'điều hòa không mát, gió nóng, lọc gió hôi, thiếu gas',
-            'notes' => 'Khuyến nghị bảo dưỡng mỗi 10.000km hoặc 1 năm',
-            'status' => 'active',
-        ]);
-        $kb2->services()->attach($serviceAc->id);
-
-        $kb3 = SymptomKnowledgeBase::create([
-            'symptom' => 'Động cơ nổ rung giật khi dừng xe, xe tăng tốc yếu và hao xăng bất thường',
-            'possible_cause' => 'Dầu máy quá hạn biến chất, lọc dầu tắc, hoặc hệ thống đánh lửa/kim phun gặp sự cố',
-            'recommended_service' => 'Thay dầu nhớt động cơ và lọc dầu mới, chẩn đoán quét lỗi hệ thống điện tử',
-            'category' => 'engine',
-            'severity' => 'high',
-            'keywords' => 'rung giật, hao xăng, yếu ga, dầu đen, check engine',
-            'notes' => 'Cần thay dầu động cơ đúng phẩm cấp khuyến cáo',
-            'status' => 'active',
-        ]);
-        $kb3->services()->attach([$serviceOil->id, $serviceElectrical->id]);
+        $this->call(SymptomKnowledgeBaseSeeder::class);
 
         // 7. TẠO PHIẾU SỬA CHỮA Ở ĐỦ 6 TRẠNG THÁI
         // Trạng thái 1: received (Đã tiếp nhận)

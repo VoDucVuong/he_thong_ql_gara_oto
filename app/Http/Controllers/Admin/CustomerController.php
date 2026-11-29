@@ -21,10 +21,10 @@ class CustomerController extends Controller
     {
         $this->authorize('viewAny', Customer::class);
 
-        $search    = $request->input('search');
-        $tab       = $request->input('tab', 'active');
+        $search = $request->input('search');
+        $tab = $request->input('tab', 'active');
         $customers = $this->customerService->getList(15, $search, $tab);
-        $counts    = $this->customerService->getCounts($search);
+        $counts = $this->customerService->getCounts($search);
 
         return view('admin.customers.index', compact('customers', 'search', 'tab', 'counts'));
     }
@@ -50,7 +50,7 @@ class CustomerController extends Controller
     {
         $this->authorize('view', $customer);
 
-        $customer->load(['user', 'vehicles' => fn($q) => $q->withTrashed()]);
+        $customer->load(['user', 'vehicles' => fn ($q) => $q->withTrashed()]);
 
         return view('admin.customers.show', compact('customer'));
     }
@@ -78,6 +78,7 @@ class CustomerController extends Controller
 
         try {
             $this->customerService->hide($customer);
+
             return redirect()->route('admin.customers.index')
                 ->with('success', "Đã xóa khách hàng {$customer->name}!");
         } catch (\DomainException $e) {

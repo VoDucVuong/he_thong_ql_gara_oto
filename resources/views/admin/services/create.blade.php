@@ -19,13 +19,28 @@
                 <form action="{{ route('admin.services.store') }}" method="POST">
                     @csrf
 
-                    <div class="mb-3">
-                        <label for="name" class="form-label fw-semibold">Tên dịch vụ <span class="text-danger">*</span></label>
-                        <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
-                               value="{{ old('name') }}" placeholder="Ví dụ: Thay dầu động cơ, Bảo dưỡng phanh..." required>
-                        @error('name')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label for="name" class="form-label fw-semibold">Tên dịch vụ <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                                   value="{{ old('name') }}" placeholder="Ví dụ: Thay dầu động cơ, Bảo dưỡng phanh..." required>
+                            @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="col-md-5">
+                            <label for="category" class="form-label fw-semibold">Hạng mục</label>
+                            <input type="text" name="category" id="category" list="categoryList" class="form-control @error('category') is-invalid @enderror"
+                                   value="{{ old('category') }}" placeholder="VD: Động cơ & Nhiên liệu > Bôi trơn">
+                            <datalist id="categoryList">
+                                @foreach($categories ?? [] as $cat)
+                                    <option value="{{ $cat }}"></option>
+                                @endforeach
+                            </datalist>
+                            @error('category')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
 
                     <div class="row g-3 mb-3">

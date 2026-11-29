@@ -19,7 +19,7 @@ class CustomerService
         $query = $tab === 'trashed' ? Customer::onlyTrashed() : Customer::query();
 
         return $query
-            ->when($search, fn($q) => $q->where(function ($sub) use ($search) {
+            ->when($search, fn ($q) => $q->where(function ($sub) use ($search) {
                 $sub->where('name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
                     ->orWhere('code', 'like', "%{$search}%");
@@ -34,7 +34,7 @@ class CustomerService
     public function getCounts(?string $search = null): array
     {
         $filter = function ($query) use ($search) {
-            $query->when($search, fn($q) => $q->where(function ($sub) use ($search) {
+            $query->when($search, fn ($q) => $q->where(function ($sub) use ($search) {
                 $sub->where('name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
                     ->orWhere('code', 'like', "%{$search}%");
@@ -48,7 +48,7 @@ class CustomerService
         $filter($trashedQuery);
 
         return [
-            'active'  => $activeQuery->count(),
+            'active' => $activeQuery->count(),
             'trashed' => $trashedQuery->count(),
         ];
     }
@@ -58,11 +58,11 @@ class CustomerService
      */
     public function getActiveList(int $perPage = 15, ?string $search = null): LengthAwarePaginator
     {
-        return Customer::when($search, fn($q) => $q->where(function ($sub) use ($search) {
-                $sub->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%");
-            }))
+        return Customer::when($search, fn ($q) => $q->where(function ($sub) use ($search) {
+            $sub->where('name', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('code', 'like', "%{$search}%");
+        }))
             ->orderByDesc('id')
             ->paginate($perPage);
     }
@@ -73,9 +73,9 @@ class CustomerService
     public function create(array $data): Customer
     {
         return Customer::create([
-            'code'    => $this->codeGenerator->generateCustomerCode(),
-            'name'    => $data['name'],
-            'phone'   => $data['phone'],
+            'code' => $this->codeGenerator->generateCustomerCode(),
+            'name' => $data['name'],
+            'phone' => $data['phone'],
             'address' => $data['address'] ?? null,
         ]);
     }
@@ -86,8 +86,8 @@ class CustomerService
     public function update(Customer $customer, array $data): Customer
     {
         $customer->update([
-            'name'    => $data['name'],
-            'phone'   => $data['phone'],
+            'name' => $data['name'],
+            'phone' => $data['phone'],
             'address' => $data['address'] ?? null,
         ]);
 

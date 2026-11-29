@@ -128,7 +128,6 @@ PHASE 10: Trợ lý AI.
 Làm:
 - Admin CRUD symptom_knowledge_base và symptom_services.
 - Luồng: customer nhập triệu chứng (+ chọn xe) → kiểm tra rate limit → chuẩn hóa, tìm từ khóa trong knowledge base → tạo context → AIProviderInterface (OpenAIProvider/GeminiProvider chọn bằng .env, timeout 10 giây) → kiểm tra JSON → lưu ai_consultations → hiển thị.
-- Giới hạn 5 lượt hỏi/giờ/tài khoản (RateLimiter/Cache). Vượt: báo "Bạn đã vượt quá số lượt hỏi cho phép trong giờ. Vui lòng quay lại sau", không gọi API.
 - CHỈ gửi AI: triệu chứng, brand/model/year, bản ghi tri thức phù hợp, tên dịch vụ liên quan. KHÔNG gửi biển số, VIN, phone, address, thanh toán, tên khách.
 - AI trả JSON: summary, possible_causes, recommended_checks, suggested_services, severity, warning. Validate cấu trúc trước khi hiển thị.
 - suggested_services lấy từ symptom_services (dịch vụ thật), không dùng chữ AI tự viết. AI không được tự tạo dịch vụ, phụ tùng, giá, hóa đơn.
@@ -142,7 +141,7 @@ Làm: tạo notification cho customer khi trạng thái phiếu đổi (kể c�
 Xong khi: cố ý làm lỗi notification thì trạng thái phiếu vẫn đổi thành công.
 Commit: feat: add notifications
 PHASE 12: Kiểm thử + Bảo mật + Tối ưu.
-Làm: viết test cho: chuẩn hóa biển số, đổi trạng thái sai thứ tự, chuyển in_progress thiếu odometer/fuel/technician bị từ chối, tồn kho âm, xóa phụ tùng và hủy phiếu hoàn kho đủ, thanh toán hai lần cho cùng một hóa đơn, customer xem dữ liệu người khác, customer thêm xe trùng biển số của người khác bị từ chối, đổi chủ xe không đổi customer của phiếu cũ, rate limit AI 5 lượt/giờ. Rà CSRF, XSS, mass assignment, Policy mọi route, mật khẩu băm, API key không lộ. Tối ưu N+1, thêm index còn thiếu (license_plate, status, created_at).
+Làm: viết test cho: chuẩn hóa biển số, đổi trạng thái sai thứ tự, chuyển in_progress thiếu odometer/fuel/technician bị từ chối, tồn kho âm, xóa phụ tùng và hủy phiếu hoàn kho đủ, thanh toán hai lần cho cùng một hóa đơn, customer xem dữ liệu người khác, customer thêm xe trùng biển số của người khác bị từ chối, đổi chủ xe không đổi customer của phiếu cũ. Rà CSRF, XSS, mass assignment, Policy mọi route, mật khẩu băm, API key không lộ. Tối ưu N+1, thêm index còn thiếu (license_plate, status, created_at).
 Xong khi: php artisan test xanh; migrate:fresh --seed chạy sạch.
 Commit: test: add core tests and security review
 PHASE 13: Giao diện responsive.

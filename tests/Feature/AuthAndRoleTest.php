@@ -204,4 +204,54 @@ class AuthAndRoleTest extends TestCase
         $loginResponse->assertRedirect(route('customer.dashboard'));
         $this->assertAuthenticated();
     }
+
+    public function test_staff_dashboard_displays_updated_operational_workspace(): void
+    {
+        $staff = User::where('email', 'staff1@gara.vn')->first();
+
+        $response = $this->actingAs($staff)->get(route('staff.dashboard'));
+        $response->assertOk();
+        $response->assertSee('Bàn làm việc Tiếp nhận &amp; Kỹ thuật', false);
+        $response->assertSee('Hàng chờ tiếp nhận');
+        $response->assertSee('Phiếu tôi phụ trách');
+        $response->assertSee('Hóa đơn chờ thu tiền');
+        $response->assertSee(route('staff.intake.create'));
+        $response->assertSee(route('staff.queue.index'));
+        $response->assertSee(route('staff.my-orders.index'));
+        $response->assertSee(route('staff.invoices.index'));
+        $response->assertDontSee('Phase 5 &amp; 6', false);
+        $response->assertDontSee('Phase 8');
+    }
+
+    public function test_sidebar_displays_grouped_menu_for_admin_and_staff(): void
+    {
+        $admin = User::where('email', 'admin@gara.vn')->first();
+        $adminRes = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $adminRes->assertOk();
+        $adminRes->assertSee('Tổng quan');
+        $adminRes->assertSee('Nghiệp vụ hằng ngày');
+        $adminRes->assertSee('Dịch vụ &amp; Kho', false);
+        $adminRes->assertSee('Quản lý &amp; Cài đặt', false);
+        $adminRes->assertSee(route('admin.repair-orders.index'));
+        $adminRes->assertSee(route('admin.invoices.index'));
+
+        $staff = User::where('email', 'staff1@gara.vn')->first();
+        $staffRes = $this->actingAs($staff)->get(route('staff.dashboard'));
+        $staffRes->assertOk();
+        $staffRes->assertSee('Tổng quan');
+        $staffRes->assertSee('Nghiệp vụ hằng ngày');
+        $staffRes->assertSee('Khách hàng &amp; Phương tiện', false);
+        $staffRes->assertSee('Tra cứu danh mục');
+        $staffRes->assertSee(route('staff.queue.index'));
+        $staffRes->assertSee(route('staff.intake.create'));
+        $staffRes->assertSee(route('staff.invoices.index'));
+    }
+
+    public function test_customer_layout_contains_functional_invoice_link(): void
+    {
+        $customer = User::where('email', 'customer1@gara.vn')->first();
+        $response = $this->actingAs($customer)->get(route('customer.dashboard'));
+        $response->assertOk();
+        $response->assertSee(route('customer.invoices.index'));
+    }
 }

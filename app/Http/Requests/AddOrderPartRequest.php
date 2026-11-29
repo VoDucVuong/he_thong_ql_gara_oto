@@ -14,7 +14,7 @@ class AddOrderPartRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'part_id'  => ['required', 'exists:parts,id'],
+            'part_id' => ['required', 'exists:parts,id'],
             'quantity' => ['required', 'integer', 'min:1'],
         ];
     }
@@ -22,10 +22,10 @@ class AddOrderPartRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'part_id.required'  => 'Vui lòng chọn phụ tùng cần thêm.',
-            'part_id.exists'    => 'Phụ tùng được chọn không tồn tại.',
+            'part_id.required' => 'Vui lòng chọn phụ tùng cần thêm.',
+            'part_id.exists' => 'Phụ tùng được chọn không tồn tại.',
             'quantity.required' => 'Vui lòng nhập số lượng phụ tùng.',
-            'quantity.min'      => 'Số lượng phụ tùng phải lớn hơn 0.',
+            'quantity.min' => 'Số lượng phụ tùng phải lớn hơn 0.',
         ];
     }
 }

@@ -28,25 +28,25 @@ class UpdateVehicleRequest extends FormRequest
 
         return [
             'license_plate' => ['nullable', 'string', 'max:20', Rule::unique('vehicles', 'license_plate')->ignore($vehicleId)->whereNull('deleted_at')],
-            'brand'         => ['required', 'string', 'max:50'],
-            'model'         => ['required', 'string', 'max:50'],
-            'year'          => ['required', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
-            'color'         => ['required', 'string', 'max:30'],
-            'mileage'       => ['nullable', 'integer', 'min:0'],
-            'vin'           => ['nullable', 'string', 'max:17', Rule::unique('vehicles', 'vin')->ignore($vehicleId)->whereNull('deleted_at')],
-            'notes'         => ['nullable', 'string', 'max:500'],
+            'brand' => ['required', 'string', 'max:50'],
+            'model' => ['required', 'string', 'max:50'],
+            'year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
+            'color' => ['required', 'string', 'max:30'],
+            'mileage' => ['nullable', 'integer', 'min:0'],
+            'vin' => ['nullable', 'string', 'max:17', Rule::unique('vehicles', 'vin')->ignore($vehicleId)->whereNull('deleted_at')],
+            'notes' => ['nullable', 'string', 'max:500'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'brand.required'       => 'Vui lòng nhập hãng xe.',
-            'model.required'       => 'Vui lòng nhập dòng xe.',
-            'year.required'        => 'Vui lòng nhập năm sản xuất.',
-            'color.required'       => 'Vui lòng nhập màu xe.',
+            'brand.required' => 'Vui lòng nhập hãng xe.',
+            'model.required' => 'Vui lòng nhập dòng xe.',
+            'year.required' => 'Vui lòng nhập năm sản xuất.',
+            'color.required' => 'Vui lòng nhập màu xe.',
             'license_plate.unique' => 'Biển số này đã được dùng. Admin hãy đổi biển số bản ghi cũ trước.',
-            'vin.unique'           => 'Số VIN này đã tồn tại.',
+            'vin.unique' => 'Số VIN này đã tồn tại.',
         ];
     }
 }

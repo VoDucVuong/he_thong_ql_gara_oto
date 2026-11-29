@@ -14,22 +14,23 @@ class UpdateServiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'              => ['required', 'string', 'max:255'],
-            'description'       => ['nullable', 'string', 'max:2000'],
-            'price'             => ['required', 'numeric', 'min:0'],
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'price' => ['required', 'numeric', 'min:0'],
             'estimated_minutes' => ['nullable', 'integer', 'min:1', 'max:10080'],
-            'status'            => ['required', 'in:active,inactive'],
+            'status' => ['required', 'in:active,inactive'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'name.required'     => 'Vui lòng nhập tên dịch vụ.',
-            'price.required'    => 'Vui lòng nhập giá dịch vụ.',
-            'price.numeric'     => 'Giá dịch vụ phải là số.',
-            'price.min'         => 'Giá dịch vụ không được âm.',
-            'status.required'   => 'Vui lòng chọn trạng thái dịch vụ.',
+            'name.required' => 'Vui lòng nhập tên dịch vụ.',
+            'price.required' => 'Vui lòng nhập giá dịch vụ.',
+            'price.numeric' => 'Giá dịch vụ phải là số.',
+            'price.min' => 'Giá dịch vụ không được âm.',
+            'status.required' => 'Vui lòng chọn trạng thái dịch vụ.',
         ];
     }
 }

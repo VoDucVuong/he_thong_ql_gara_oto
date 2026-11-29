@@ -41,14 +41,14 @@ class InvoiceService
 
         return Invoice::create([
             'repair_order_id' => $order->id,
-            'invoice_number'  => $invoiceNumber,
-            'subtotal'        => $subtotal,
-            'discount'        => $discount,
-            'tax_rate'        => $taxRate,
-            'tax'             => $tax,
-            'total'           => $total,
-            'status'          => 'unpaid',
-            'issued_at'       => now(),
+            'invoice_number' => $invoiceNumber,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'tax_rate' => $taxRate,
+            'tax' => $tax,
+            'total' => $total,
+            'status' => 'unpaid',
+            'issued_at' => now(),
         ]);
     }
 
@@ -57,7 +57,7 @@ class InvoiceService
      */
     public function updateDiscountAndTax(Invoice $invoice, float $discount, float $taxRate, User $user): Invoice
     {
-        if (!$user->isAdmin()) {
+        if (! $user->isAdmin()) {
             throw new DomainException('Chỉ Quản trị viên mới có quyền điều chỉnh chiết khấu và thuế suất hóa đơn.');
         }
 
@@ -70,7 +70,7 @@ class InvoiceService
         }
 
         if ($discount > (float) $invoice->subtotal) {
-            throw new DomainException('Chiết khấu không được vượt quá tổng tiền dịch vụ và phụ tùng (' . number_format($invoice->subtotal, 0, ',', '.') . ' đ).');
+            throw new DomainException('Chiết khấu không được vượt quá tổng tiền dịch vụ và phụ tùng ('.number_format($invoice->subtotal, 0, ',', '.').' đ).');
         }
 
         if ($taxRate < 0 || $taxRate > 100) {
@@ -92,8 +92,8 @@ class InvoiceService
             $lockedInvoice->update([
                 'discount' => $discount,
                 'tax_rate' => $taxRate,
-                'tax'      => $tax,
-                'total'    => $total,
+                'tax' => $tax,
+                'total' => $total,
             ]);
 
             return $lockedInvoice->fresh(['repairOrder', 'payments']);
@@ -117,14 +117,14 @@ class InvoiceService
             $amount = (float) $lockedInvoice->total;
 
             $payment = Payment::create([
-                'invoice_id'       => $lockedInvoice->id,
-                'amount'           => $amount,
-                'payment_method'   => $data['payment_method'],
-                'transaction_code' => !empty($data['transaction_code']) ? trim($data['transaction_code']) : null,
-                'payer_name'       => !empty($data['payer_name']) ? trim($data['payer_name']) : null,
-                'received_by'      => $receiver->id,
-                'paid_at'          => now(),
-                'status'           => 'success',
+                'invoice_id' => $lockedInvoice->id,
+                'amount' => $amount,
+                'payment_method' => $data['payment_method'],
+                'transaction_code' => ! empty($data['transaction_code']) ? trim($data['transaction_code']) : null,
+                'payer_name' => ! empty($data['payer_name']) ? trim($data['payer_name']) : null,
+                'received_by' => $receiver->id,
+                'paid_at' => now(),
+                'status' => 'success',
             ]);
 
             // Cập nhật trạng thái hóa đơn sang paid
@@ -147,19 +147,19 @@ class InvoiceService
             'payments.receiver',
         ])->latest('id');
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['from_date'])) {
+        if (! empty($filters['from_date'])) {
             $query->whereDate('issued_at', '>=', $filters['from_date']);
         }
 
-        if (!empty($filters['to_date'])) {
+        if (! empty($filters['to_date'])) {
             $query->whereDate('issued_at', '<=', $filters['to_date']);
         }
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = trim($filters['search']);
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_number', 'LIKE', "%{$search}%")

@@ -18,7 +18,7 @@ class RepairOrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => 'RO-' . now()->format('Ym') . '-' . fake()->unique()->numerify('######'),
+            'code' => 'RO-'.now()->format('Ym').'-'.fake()->unique()->numerify('######'),
             'vehicle_id' => Vehicle::factory(),
             'customer_id' => Customer::factory(),
             'technician_id' => null,

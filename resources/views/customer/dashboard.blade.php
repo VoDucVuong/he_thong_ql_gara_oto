@@ -61,7 +61,13 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="fw-bold mb-0"><i class="bi bi-car-front text-primary me-2"></i> Danh Sách Xe Của Bạn</h5>
-                    <div class="d-flex gap-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('customer.ai.index') }}" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-robot me-1"></i>Trợ lý AI
+                        </a>
+                        <a href="{{ route('customer.invoices.index') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-receipt me-1"></i>Hóa đơn
+                        </a>
                         <a href="{{ route('customer.repair-orders.index') }}" class="btn btn-outline-success btn-sm">
                             <i class="bi bi-clipboard2-check me-1"></i>Phiếu sửa chữa
                         </a>

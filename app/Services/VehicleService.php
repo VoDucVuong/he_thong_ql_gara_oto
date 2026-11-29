@@ -60,7 +60,7 @@ class VehicleService
         $filter($trashedQuery);
 
         return [
-            'active'  => $activeQuery->count(),
+            'active' => $activeQuery->count(),
             'trashed' => $trashedQuery->count(),
         ];
     }
@@ -113,6 +113,7 @@ class VehicleService
     public function update(Vehicle $vehicle, array $data): Vehicle
     {
         $vehicle->update($data);
+
         return $vehicle;
     }
 
@@ -155,11 +156,11 @@ class VehicleService
             $vehicle->update(['customer_id' => $newCustomer->id]);
 
             VehicleOwnerHistory::create([
-                'vehicle_id'      => $vehicle->id,
+                'vehicle_id' => $vehicle->id,
                 'old_customer_id' => $oldCustomerId,
                 'new_customer_id' => $newCustomer->id,
-                'changed_by'      => $changedBy,
-                'created_at'      => now(),
+                'changed_by' => $changedBy,
+                'created_at' => now(),
             ]);
 
             return $vehicle->fresh();
@@ -171,7 +172,7 @@ class VehicleService
      */
     public function hasRepairOrders(Vehicle $vehicle): bool
     {
-        if (!Schema::hasTable('repair_orders')) {
+        if (! Schema::hasTable('repair_orders')) {
             return false;
         }
 

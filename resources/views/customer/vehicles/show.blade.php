@@ -68,18 +68,8 @@
                                             <div class="fw-semibold small">{{ $ro->code }}</div>
                                             <div class="text-muted" style="font-size:0.8rem;">{{ $ro->created_at->format('d/m/Y') }}</div>
                                         </div>
-                                        <span class="badge
-                                            @if($ro->status === 'completed') bg-success
-                                            @elseif($ro->status === 'in_progress') bg-primary
-                                            @elseif($ro->status === 'pending') bg-warning text-dark
-                                            @else bg-secondary @endif">
-                                            {{ match($ro->status) {
-                                                'pending' => 'Chờ xử lý',
-                                                'in_progress' => 'Đang sửa',
-                                                'completed' => 'Hoàn thành',
-                                                'cancelled' => 'Đã huỷ',
-                                                default => $ro->status
-                                            } }}
+                                        <span class="badge {{ $ro->statusBadgeClass() }}">
+                                            {{ $ro->statusLabel() }}
                                         </span>
                                     </div>
                                 </div>

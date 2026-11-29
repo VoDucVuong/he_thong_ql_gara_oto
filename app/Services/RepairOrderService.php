@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Customer;
-use App\Models\Part;
 use App\Models\RepairOrder;
 use App\Models\RepairOrderPart;
 use App\Models\RepairOrderService as OrderServiceModel;
@@ -19,7 +18,8 @@ class RepairOrderService
     public function __construct(
         protected CodeGeneratorService $codeGenerator,
         protected InventoryService $inventoryService,
-        protected InvoiceService $invoiceService
+        protected InvoiceService $invoiceService,
+        protected NotificationService $notificationService
     ) {}
 
     /**
@@ -53,15 +53,15 @@ class RepairOrderService
                 'code' => $code,
                 'vehicle_id' => $vehicle->id,
                 'customer_id' => $customerId,
-                'technician_id' => !empty($data['technician_id']) ? (int) $data['technician_id'] : null,
+                'technician_id' => ! empty($data['technician_id']) ? (int) $data['technician_id'] : null,
                 'delivered_by_name' => $data['delivered_by_name'] ?? null,
                 'delivered_by_phone' => $data['delivered_by_phone'] ?? null,
                 'odometer_in' => (int) $data['odometer_in'],
                 'fuel_level' => $data['fuel_level'],
                 'condition_notes' => trim($data['condition_notes']),
                 'symptom_description' => trim($data['symptom_description']),
-                'diagnosis' => !empty($data['diagnosis']) ? trim($data['diagnosis']) : null,
-                'notes' => !empty($data['notes']) ? trim($data['notes']) : null,
+                'diagnosis' => ! empty($data['diagnosis']) ? trim($data['diagnosis']) : null,
+                'notes' => ! empty($data['notes']) ? trim($data['notes']) : null,
                 'status' => 'received',
                 'received_at' => now(),
             ]);
@@ -160,22 +160,22 @@ class RepairOrderService
             ];
 
             if (isset($data['technician_id'])) {
-                $updateData['technician_id'] = !empty($data['technician_id']) ? (int) $data['technician_id'] : null;
+                $updateData['technician_id'] = ! empty($data['technician_id']) ? (int) $data['technician_id'] : null;
             }
 
-            if (!empty($data['delivered_by_name'])) {
+            if (! empty($data['delivered_by_name'])) {
                 $updateData['delivered_by_name'] = trim($data['delivered_by_name']);
             }
 
-            if (!empty($data['delivered_by_phone'])) {
+            if (! empty($data['delivered_by_phone'])) {
                 $updateData['delivered_by_phone'] = trim($data['delivered_by_phone']);
             }
 
-            if (!empty($data['diagnosis'])) {
+            if (! empty($data['diagnosis'])) {
                 $updateData['diagnosis'] = trim($data['diagnosis']);
             }
 
-            if (!empty($data['notes'])) {
+            if (! empty($data['notes'])) {
                 $updateData['notes'] = trim($data['notes']);
             }
 
@@ -199,7 +199,7 @@ class RepairOrderService
         }
 
         // Kiểm tra quyền: Admin sửa mọi phiếu, Staff chỉ sửa phiếu được gán
-        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+        if (! $user->isAdmin() && $order->technician_id !== $user->id) {
             throw new DomainException('Bạn chỉ có quyền cập nhật các phiếu sửa chữa được phân công.');
         }
 
@@ -218,6 +218,7 @@ class RepairOrderService
         }
 
         $order->update($fields);
+
         return $order->fresh();
     }
 
@@ -260,7 +261,7 @@ class RepairOrderService
         }
 
         // Phân quyền theo vai trò
-        if (!$user->isAdmin()) {
+        if (! $user->isAdmin()) {
             // Staff thao tác:
             // 1. Nếu phiếu đã gán kỹ thuật viên khác -> chặn
             if ($order->technician_id && $order->technician_id !== $user->id) {
@@ -274,7 +275,7 @@ class RepairOrderService
         switch ($toStatus) {
             case 'in_progress':
                 // Chuyển sang in_progress: phải từ received hoặc waiting_parts
-                if (!in_array($currentStatus, ['received', 'waiting_parts'], true)) {
+                if (! in_array($currentStatus, ['received', 'waiting_parts'], true)) {
                     throw new DomainException("Không thể chuyển từ '{$order->statusLabel()}' sang 'Đang sửa chữa'.");
                 }
 
@@ -286,13 +287,13 @@ class RepairOrderService
                     if (empty($order->fuel_level)) {
                         throw new DomainException('Chưa thể chuyển sang Đang sửa: Thiếu mức nhiên liệu khi tiếp nhận.');
                     }
-                    if (empty(trim((string)$order->condition_notes))) {
+                    if (empty(trim((string) $order->condition_notes))) {
                         throw new DomainException('Chưa thể chuyển sang Đang sửa: Thiếu ghi chú tình trạng xe.');
                     }
                     if (empty($order->technician_id)) {
                         throw new DomainException('Chưa thể chuyển sang Đang sửa: Chưa gán kỹ thuật viên phụ trách.');
                     }
-                    if (!$order->started_at) {
+                    if (! $order->started_at) {
                         $updatePayload['started_at'] = $now;
                     }
                 }
@@ -309,7 +310,7 @@ class RepairOrderService
                     throw new DomainException("Chỉ có thể hoàn tất khi phiếu đang ở trạng thái 'Đang sửa chữa'.");
                 }
                 // Chỉ technician được gán hoặc admin mới được hoàn tất
-                if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+                if (! $user->isAdmin() && $order->technician_id !== $user->id) {
                     throw new DomainException('Chỉ kỹ thuật viên phụ trách hoặc Quản trị viên mới được đánh dấu hoàn tất phiếu.');
                 }
                 // Chặn chuyển completed nếu phiếu chưa có dịch vụ hoặc phụ tùng
@@ -324,7 +325,7 @@ class RepairOrderService
                     throw new DomainException("Chỉ có thể bàn giao xe khi phiếu đã ở trạng thái 'Đã sửa xong'.");
                 }
                 $invoice = $order->invoice()->first();
-                if (!$invoice || $invoice->status !== 'paid') {
+                if (! $invoice || $invoice->status !== 'paid') {
                     throw new DomainException('Hóa đơn chưa được thanh toán đủ. Không thể bàn giao xe');
                 }
                 $updatePayload['delivered_at'] = $now;
@@ -332,7 +333,7 @@ class RepairOrderService
 
             case 'cancelled':
                 // Chỉ được hủy khi đang ở received, in_progress, waiting_parts
-                if (!in_array($currentStatus, ['received', 'in_progress', 'waiting_parts'], true)) {
+                if (! in_array($currentStatus, ['received', 'in_progress', 'waiting_parts'], true)) {
                     throw new DomainException("Không thể hủy phiếu khi đang ở trạng thái '{$order->statusLabel()}'.");
                 }
                 if (empty(trim((string) $cancelReason))) {
@@ -346,7 +347,7 @@ class RepairOrderService
                 throw new DomainException("Trạng thái '{$toStatus}' không hợp lệ.");
         }
 
-        return DB::transaction(function () use ($order, $currentStatus, $toStatus, $updatePayload, $user, $note, $cancelReason, $now) {
+        $updatedOrder = DB::transaction(function () use ($order, $currentStatus, $toStatus, $updatePayload, $user, $note, $cancelReason, $now) {
             // Khi hủy phiếu: hoàn lại toàn bộ phụ tùng vào kho qua adjustment
             if ($toStatus === 'cancelled') {
                 $this->inventoryService->returnAllPartsForCancelledOrder($order, $user->id, (string) $cancelReason);
@@ -361,16 +362,11 @@ class RepairOrderService
 
             $historyNote = $note;
             if ($toStatus === 'cancelled') {
-                $historyNote = 'Hủy phiếu: ' . trim((string) $cancelReason);
+                $historyNote = 'Hủy phiếu: '.trim((string) $cancelReason);
             } elseif (empty($historyNote)) {
-                $historyNote = "Chuyển trạng thái từ {$order->statusLabel()} sang " . match($toStatus) {
-                    'in_progress' => 'Đang sửa chữa',
-                    'waiting_parts' => 'Chờ phụ tùng',
-                    'completed' => 'Đã sửa xong',
-                    'delivered' => 'Đã bàn giao xe',
-                    'cancelled' => 'Đã hủy phiếu',
-                    default => $toStatus,
-                };
+                $fromLabel = RepairOrder::labelForStatus($currentStatus);
+                $toLabel = RepairOrder::labelForStatus($toStatus);
+                $historyNote = "Chuyển trạng thái từ {$fromLabel} sang {$toLabel}";
             }
 
             RepairOrderStatusHistory::create([
@@ -384,6 +380,11 @@ class RepairOrderService
 
             return $order->fresh(['statusHistories', 'technician', 'vehicle', 'customer', 'invoice']);
         });
+
+        // Tạo thông báo SAU khi transaction commit; bọc try/catch trong NotificationService để không làm lỗi phiếu
+        $this->notificationService->notifyRepairOrderStatusChanged($updatedOrder, $toStatus);
+
+        return $updatedOrder;
     }
 
     /**
@@ -395,7 +396,7 @@ class RepairOrderService
             throw new DomainException("Chỉ được phép thêm dịch vụ khi phiếu đang ở trạng thái 'Đang sửa chữa'.");
         }
 
-        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+        if (! $user->isAdmin() && $order->technician_id !== $user->id) {
             throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
         }
 
@@ -407,11 +408,11 @@ class RepairOrderService
 
         return OrderServiceModel::create([
             'repair_order_id' => $order->id,
-            'service_id'      => $service->id,
-            'quantity'        => $quantity,
-            'unit_price'      => $service->price,
-            'subtotal'        => $quantity * $service->price,
-            'notes'           => !empty($notes) ? trim($notes) : null,
+            'service_id' => $service->id,
+            'quantity' => $quantity,
+            'unit_price' => $service->price,
+            'subtotal' => $quantity * $service->price,
+            'notes' => ! empty($notes) ? trim($notes) : null,
         ]);
     }
 
@@ -424,7 +425,7 @@ class RepairOrderService
             throw new DomainException("Chỉ được phép xóa dịch vụ khi phiếu đang ở trạng thái 'Đang sửa chữa'.");
         }
 
-        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+        if (! $user->isAdmin() && $order->technician_id !== $user->id) {
             throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
         }
 
@@ -444,7 +445,7 @@ class RepairOrderService
             throw new DomainException("Chỉ được phép thêm phụ tùng khi phiếu đang ở trạng thái 'Đang sửa chữa'.");
         }
 
-        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+        if (! $user->isAdmin() && $order->technician_id !== $user->id) {
             throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
         }
 
@@ -460,7 +461,7 @@ class RepairOrderService
             throw new DomainException('Chỉ được phép xóa phụ tùng khi phiếu đang ở trạng thái Đang sửa.');
         }
 
-        if (!$user->isAdmin() && $order->technician_id !== $user->id) {
+        if (! $user->isAdmin() && $order->technician_id !== $user->id) {
             throw new DomainException('Bạn không có quyền chỉnh sửa phiếu của kỹ thuật viên khác.');
         }
 

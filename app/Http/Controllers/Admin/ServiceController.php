@@ -24,11 +24,13 @@ class ServiceController extends Controller
     {
         $search = $request->input('search');
         $tab = $request->input('tab', 'all');
+        $category = $request->input('category');
 
-        $services = $this->serviceService->getList(15, $search, $tab);
-        $counts = $this->serviceService->getCounts($search);
+        $services = $this->serviceService->getList(15, $search, $tab, $category);
+        $counts = $this->serviceService->getCounts($search, $category);
+        $categories = $this->serviceService->getCategories();
 
-        return view('admin.services.index', compact('services', 'counts', 'tab', 'search'));
+        return view('admin.services.index', compact('services', 'counts', 'categories', 'tab', 'search', 'category'));
     }
 
     /**
@@ -36,7 +38,9 @@ class ServiceController extends Controller
      */
     public function create(): View
     {
-        return view('admin.services.create');
+        $categories = $this->serviceService->getCategories();
+
+        return view('admin.services.create', compact('categories'));
     }
 
     /**
@@ -55,7 +59,9 @@ class ServiceController extends Controller
      */
     public function edit(Service $service): View
     {
-        return view('admin.services.edit', compact('service'));
+        $categories = $this->serviceService->getCategories();
+
+        return view('admin.services.edit', compact('service', 'categories'));
     }
 
     /**

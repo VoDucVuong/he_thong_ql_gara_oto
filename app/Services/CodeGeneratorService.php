@@ -32,8 +32,8 @@ class CodeGeneratorService
      */
     public function generateRepairOrderCode(): string
     {
-        $prefix = 'RO-' . Carbon::now()->format('Ym') . '-';
-        $lastOrder = RepairOrder::where('code', 'LIKE', $prefix . '%')
+        $prefix = 'RO-'.Carbon::now()->format('Ym').'-';
+        $lastOrder = RepairOrder::where('code', 'LIKE', $prefix.'%')
             ->orderByDesc('id')
             ->first();
 
@@ -50,8 +50,8 @@ class CodeGeneratorService
      */
     public function generateInvoiceCode(): string
     {
-        $prefix = 'INV-' . Carbon::now()->format('Ym') . '-';
-        $lastInvoice = Invoice::where('invoice_number', 'LIKE', $prefix . '%')
+        $prefix = 'INV-'.Carbon::now()->format('Ym').'-';
+        $lastInvoice = Invoice::where('invoice_number', 'LIKE', $prefix.'%')
             ->orderByDesc('id')
             ->first();
 

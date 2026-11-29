@@ -22,7 +22,7 @@ class TransferVehicleOwnerRequest extends FormRequest
     {
         return [
             'new_customer_id.required' => 'Vui lòng chọn chủ xe mới.',
-            'new_customer_id.exists'   => 'Khách hàng không tồn tại trong hệ thống.',
+            'new_customer_id.exists' => 'Khách hàng không tồn tại trong hệ thống.',
         ];
     }
 }

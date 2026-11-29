@@ -40,7 +40,7 @@ class AuthController extends Controller
             $request->boolean('remember')
         );
 
-        if (!$result['success']) {
+        if (! $result['success']) {
             return back()
                 ->withInput($request->only('email', 'remember'))
                 ->with('error', $result['message']);
@@ -50,7 +50,7 @@ class AuthController extends Controller
         $redirectRoute = $this->authService->getRedirectRouteForUser($user);
 
         return redirect()->intended(route($redirectRoute))
-            ->with('success', 'Đăng nhập thành công! Chào mừng ' . $user->name . '.');
+            ->with('success', 'Đăng nhập thành công! Chào mừng '.$user->name.'.');
     }
 
     /**

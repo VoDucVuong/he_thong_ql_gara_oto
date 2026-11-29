@@ -24,7 +24,7 @@ return new class extends Migration
                 'in_progress',
                 'waiting_parts',
                 'completed',
-                'delivered'
+                'delivered',
             ])->default('received');
             $table->timestamp('received_at')->nullable();
             $table->timestamp('started_at')->nullable();

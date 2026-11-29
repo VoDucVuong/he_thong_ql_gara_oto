@@ -26,15 +26,17 @@ class InventoryController extends Controller
     public function index(Request $request): View
     {
         $filters = [
-            'part_id'   => $request->input('part_id'),
-            'type'      => $request->input('type'),
+            'part_id' => $request->input('part_id'),
+            'category' => $request->input('category'),
+            'type' => $request->input('type'),
             'from_date' => $request->input('from_date'),
-            'to_date'   => $request->input('to_date'),
-            'search'    => $request->input('search'),
+            'to_date' => $request->input('to_date'),
+            'search' => $request->input('search'),
         ];
 
         $transactions = $this->inventoryService->getTransactions(15, $filters);
         $parts = Part::orderBy('name')->get();
+        $categories = $this->partService->getCategories();
         $lowStockParts = $this->partService->getLowStockParts(10);
         $totalStock = Part::sum('stock_quantity');
         $lowStockCount = Part::lowStock()->count();
@@ -42,6 +44,7 @@ class InventoryController extends Controller
         return view('admin.inventory.index', compact(
             'transactions',
             'parts',
+            'categories',
             'lowStockParts',
             'totalStock',
             'lowStockCount',

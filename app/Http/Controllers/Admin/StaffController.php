@@ -38,7 +38,7 @@ class StaffController extends Controller
 
     public function edit(User $staff): View
     {
-        if (!$staff->isStaff()) {
+        if (! $staff->isStaff()) {
             abort(404);
         }
 
@@ -47,7 +47,7 @@ class StaffController extends Controller
 
     public function update(UpdateStaffRequest $request, User $staff): RedirectResponse
     {
-        if (!$staff->isStaff()) {
+        if (! $staff->isStaff()) {
             abort(404);
         }
 
@@ -59,7 +59,7 @@ class StaffController extends Controller
 
     public function toggleStatus(User $staff): RedirectResponse
     {
-        if (!$staff->isStaff()) {
+        if (! $staff->isStaff()) {
             abort(404);
         }
 

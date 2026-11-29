@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\InvoiceService;
 use App\Services\RepairOrderService;
-use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,15 +20,25 @@ class InvoiceAndPaymentTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $staff1;
+
     protected User $staff2;
+
     protected User $customerUser1;
+
     protected User $customerUser2;
+
     protected Customer $customer1;
+
     protected Customer $customer2;
+
     protected Vehicle $vehicle1;
+
     protected Vehicle $vehicle2;
+
     protected RepairOrderService $orderService;
+
     protected InvoiceService $invoiceService;
 
     protected function setUp(): void
@@ -40,19 +49,19 @@ class InvoiceAndPaymentTest extends TestCase
         $this->invoiceService = app(InvoiceService::class);
 
         $this->admin = User::factory()->create([
-            'role'   => 'admin',
+            'role' => 'admin',
             'status' => 'active',
         ]);
 
         $this->staff1 = User::factory()->create([
-            'name'   => 'KTV Nguyễn Văn A',
-            'role'   => 'staff',
+            'name' => 'KTV Nguyễn Văn A',
+            'role' => 'staff',
             'status' => 'active',
         ]);
 
         $this->staff2 = User::factory()->create([
-            'name'   => 'KTV Trần Văn B',
-            'role'   => 'staff',
+            'name' => 'KTV Trần Văn B',
+            'role' => 'staff',
             'status' => 'active',
         ]);
 
@@ -72,12 +81,12 @@ class InvoiceAndPaymentTest extends TestCase
     protected function createReadyToCompleteOrder(): RepairOrder
     {
         $order = $this->orderService->createIntake([
-            'vehicle_id'          => $this->vehicle1->id,
-            'odometer_in'         => 18000,
-            'fuel_level'          => '1/2',
-            'condition_notes'     => 'Xe nguyên vẹn',
-            'symptom_description'=> 'Bảo dưỡng định kỳ',
-            'technician_id'       => $this->staff1->id,
+            'vehicle_id' => $this->vehicle1->id,
+            'odometer_in' => 18000,
+            'fuel_level' => '1/2',
+            'condition_notes' => 'Xe nguyên vẹn',
+            'symptom_description' => 'Bảo dưỡng định kỳ',
+            'technician_id' => $this->staff1->id,
         ], $this->staff1);
 
         $this->orderService->changeStatus($order, 'in_progress', $this->staff1);
@@ -242,10 +251,10 @@ class InvoiceAndPaymentTest extends TestCase
         // Staff thực hiện thu tiền mặt
         // Giả sử client cố tình gửi amount = 1000 (gian lận giá tiền từ trình duyệt)
         $res = $this->actingAs($this->staff1)->post(route('staff.invoices.pay', $invoice), [
-            'amount'           => 1000,
-            'payment_method'   => 'cash',
+            'amount' => 1000,
+            'payment_method' => 'cash',
             'transaction_code' => null,
-            'payer_name'       => 'Anh Tuấn (bạn chủ xe)',
+            'payer_name' => 'Anh Tuấn (bạn chủ xe)',
         ]);
 
         $res->assertRedirect();
@@ -395,5 +404,50 @@ class InvoiceAndPaymentTest extends TestCase
         // Customer 2 cố tình in hóa đơn của customer 1
         $printRes = $this->actingAs($this->customerUser2)->get(route('customer.invoices.print', $invoice));
         $printRes->assertForbidden();
+    }
+
+    public function test_customer_can_view_invoice_list_and_sees_only_own_invoices(): void
+    {
+        // Tạo hóa đơn cho customer 1
+        $order1 = $this->createReadyToCompleteOrder();
+        $this->orderService->changeStatus($order1, 'completed', $this->staff1);
+        $invoice1 = $order1->fresh()->invoice;
+
+        // Tạo hóa đơn cho customer 2
+        $order2 = RepairOrder::factory()->create([
+            'customer_id' => $this->customer2->id,
+            'vehicle_id' => $this->vehicle2->id,
+            'technician_id' => $this->staff1->id,
+            'status' => 'in_progress',
+        ]);
+        $part = Part::factory()->create(['stock_quantity' => 10, 'price' => 200000]);
+        $this->orderService->addPart($order2, $part->id, 1, $this->staff1);
+        $this->orderService->changeStatus($order2, 'completed', $this->staff1);
+        $invoice2 = $order2->fresh()->invoice;
+
+        // Customer 1 truy cập danh sách hóa đơn
+        $res = $this->actingAs($this->customerUser1)->get(route('customer.invoices.index'));
+        $res->assertOk();
+        $res->assertSee($invoice1->invoice_number);
+        $res->assertDontSee($invoice2->invoice_number);
+
+        // Lọc theo status unpaid
+        $resFilter = $this->actingAs($this->customerUser1)->get(route('customer.invoices.index', ['status' => 'unpaid']));
+        $resFilter->assertOk();
+        $resFilter->assertSee($invoice1->invoice_number);
+
+        // Lọc theo status paid
+        $resPaid = $this->actingAs($this->customerUser1)->get(route('customer.invoices.index', ['status' => 'paid']));
+        $resPaid->assertOk();
+        $resPaid->assertDontSee($invoice1->invoice_number);
+
+        // Khách hàng chưa có hồ sơ liên kết
+        $unlinkedCustomerUser = User::factory()->create(['role' => 'customer']);
+        $resUnlinked = $this->actingAs($unlinkedCustomerUser)->get(route('customer.invoices.index'));
+        $resUnlinked->assertOk();
+        $resUnlinked->assertSee('Chưa có hóa đơn nào');
+
+        // Staff hoặc Admin truy cập route customer.invoices.index bị 403
+        $this->actingAs($this->staff1)->get(route('customer.invoices.index'))->assertForbidden();
     }
 }

@@ -23,7 +23,7 @@ class InvoiceFactory extends Factory
 
         return [
             'repair_order_id' => RepairOrder::factory(),
-            'invoice_number' => 'INV-' . now()->format('Ym') . '-' . fake()->unique()->numerify('######'),
+            'invoice_number' => 'INV-'.now()->format('Ym').'-'.fake()->unique()->numerify('######'),
             'subtotal' => $subtotal,
             'discount' => $discount,
             'tax_rate' => $taxRate,

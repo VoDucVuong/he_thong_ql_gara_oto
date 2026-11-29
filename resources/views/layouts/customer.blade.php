@@ -33,6 +33,16 @@
 
         main {
             flex: 1;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+
+        @media (max-width: 767.98px) {
+            .form-control:not(.form-control-sm),
+            .form-select:not(.form-select-sm),
+            .btn:not(.btn-sm):not(.btn-close) {
+                min-height: 42px;
+            }
         }
 
         /* Navbar Header */
@@ -174,6 +184,41 @@
                             <a href="{{ route('staff.dashboard') }}" class="btn btn-primary btn-sm fw-semibold">
                                 <i class="bi bi-tools me-1"></i> Bàn làm việc KTV
                             </a>
+                        @elseif(auth()->user()->isCustomer())
+                            <div class="dropdown">
+                                <button class="btn btn-outline-light btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thông báo">
+                                    <i class="bi bi-bell"></i>
+                                    @if(($customerUnreadCount ?? 0) > 0)
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                            {{ $customerUnreadCount > 99 ? '99+' : $customerUnreadCount }}
+                                        </span>
+                                    @endif
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end shadow-sm p-0" style="width: 320px;">
+                                    <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center bg-light">
+                                        <span class="fw-bold small">Thông báo</span>
+                                        @if(($customerUnreadCount ?? 0) > 0)
+                                            <form action="{{ route('customer.notifications.read-all') }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.78rem;">
+                                                    Đọc tất cả
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                    @forelse($customerRecentNotifications ?? [] as $notif)
+                                        <a href="{{ route('customer.notifications.index') }}" class="dropdown-item py-2 px-3 border-bottom {{ $notif->isRead() ? '' : 'bg-primary-subtle bg-opacity-25' }}" style="white-space: normal;">
+                                            <div class="fw-semibold small text-dark">{{ $notif->title }}</div>
+                                            <div class="text-muted" style="font-size: 0.76rem;">{{ Str::limit($notif->message, 80) }}</div>
+                                        </a>
+                                    @empty
+                                        <div class="p-3 text-center text-muted small">Chưa có thông báo nào.</div>
+                                    @endforelse
+                                    <a href="{{ route('customer.notifications.index') }}" class="dropdown-item text-center small fw-semibold text-primary py-2">
+                                        Xem tất cả thông báo
+                                    </a>
+                                </div>
+                            </div>
                         @endif
 
                         <div class="dropdown">
@@ -206,13 +251,21 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="bi bi-receipt me-2 text-muted"></i> Hóa đơn
+                                        <a class="dropdown-item {{ request()->routeIs('customer.invoices.*') ? 'active fw-semibold' : '' }}" href="{{ route('customer.invoices.index') }}">
+                                            <i class="bi bi-receipt me-2 text-primary"></i> Hóa đơn
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="bi bi-bell me-2 text-muted"></i> Thông báo
+                                        <a class="dropdown-item {{ request()->routeIs('customer.ai.*') ? 'active fw-semibold' : '' }}" href="{{ route('customer.ai.index') }}">
+                                            <i class="bi bi-robot me-2 text-primary"></i> Trợ lý AI
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('customer.notifications.*') ? 'active fw-semibold' : '' }}" href="{{ route('customer.notifications.index') }}">
+                                            <i class="bi bi-bell me-2 text-primary"></i> Thông báo
+                                            @if(($customerUnreadCount ?? 0) > 0)
+                                                <span class="badge bg-danger ms-1">{{ $customerUnreadCount }}</span>
+                                            @endif
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
@@ -241,6 +294,7 @@
     <!-- Main Content Area -->
     <main>
         <!-- Flash messages -->
+        @if(session('success') || session('error') || session('warning') || session('info') || (isset($errors) && $errors->any()))
         <div class="container pt-3">
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
@@ -289,6 +343,7 @@
                 </div>
             @endif
         </div>
+        @endif
 
         @yield('content')
     </main>
@@ -358,6 +413,15 @@
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.alert-success.alert-dismissible').forEach(function (alertEl) {
+                setTimeout(function () {
+                    bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                }, 4000);
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

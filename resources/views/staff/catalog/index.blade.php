@@ -12,17 +12,72 @@
     <h4 class="fw-bold mb-0"><i class="bi bi-tools text-primary me-2"></i>Tra cứu Dịch vụ & Phụ tùng</h4>
 </div>
 
-{{-- Thanh tìm kiếm dùng chung --}}
+{{-- Thanh tìm kiếm & lọc hạng mục dùng chung --}}
 <div class="card border-0 shadow-sm rounded-3 mb-4">
     <div class="card-body p-3">
-        <form method="GET" class="d-flex gap-2">
+        <form method="GET" class="row g-2 align-items-center">
             <input type="hidden" name="tab" value="{{ $activeTab }}">
-            <input type="text" name="search" value="{{ $search }}"
-                   class="form-control" placeholder="Tìm theo tên dịch vụ, mã hoặc tên phụ tùng...">
-            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-search me-1"></i>Tìm kiếm</button>
-            @if($search)
-                <a href="{{ route('staff.services-parts.index', ['tab' => $activeTab]) }}" class="btn btn-outline-secondary">Xóa tìm kiếm</a>
-            @endif
+            <div class="col-md-6">
+                <input type="text" name="search" value="{{ $search }}"
+                       class="form-control" placeholder="Tìm theo tên dịch vụ, mã hoặc tên phụ tùng...">
+            </div>
+            <div class="col-md-4">
+                @if($activeTab === 'parts')
+                    <select name="part_category" class="form-select">
+                        <option value="">-- Tất cả nhóm phụ tùng --</option>
+                        @php
+                            $groupedPartCats = collect($partCategories ?? [])->groupBy(function($cat) {
+                                return str_contains($cat, '>') ? trim(explode('>', $cat)[0]) : (str_contains($cat, '/') ? trim(explode('/', $cat)[0]) : 'Khác');
+                            });
+                        @endphp
+                        @foreach($groupedPartCats as $parentName => $subCats)
+                            <optgroup label="📂 {{ $parentName }}">
+                                <option value="{{ $parentName }}" {{ ($partCategory ?? '') === $parentName ? 'selected' : '' }}>
+                                    -- Tất cả thuộc {{ $parentName }} --
+                                </option>
+                                @foreach($subCats as $c)
+                                    @if($c !== $parentName)
+                                        <option value="{{ $c }}" {{ ($partCategory ?? '') === $c ? 'selected' : '' }}>
+                                            {{ str_contains($c, '>') ? trim(explode('>', $c)[1]) : (str_contains($c, '/') ? trim(explode('/', $c)[1]) : $c) }}
+                                        </option>
+                                    @endif
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                @else
+                    <select name="service_category" class="form-select">
+                        <option value="">-- Tất cả nhóm dịch vụ --</option>
+                        @php
+                            $groupedSrvCats = collect($serviceCategories ?? [])->groupBy(function($cat) {
+                                return str_contains($cat, '>') ? trim(explode('>', $cat)[0]) : (str_contains($cat, '/') ? trim(explode('/', $cat)[0]) : 'Khác');
+                            });
+                        @endphp
+                        @foreach($groupedSrvCats as $parentName => $subCats)
+                            <optgroup label="📂 {{ $parentName }}">
+                                <option value="{{ $parentName }}" {{ ($serviceCategory ?? '') === $parentName ? 'selected' : '' }}>
+                                    -- Tất cả thuộc {{ $parentName }} --
+                                </option>
+                                @foreach($subCats as $c)
+                                    @if($c !== $parentName)
+                                        <option value="{{ $c }}" {{ ($serviceCategory ?? '') === $c ? 'selected' : '' }}>
+                                            {{ str_contains($c, '>') ? trim(explode('>', $c)[1]) : (str_contains($c, '/') ? trim(explode('/', $c)[1]) : $c) }}
+                                        </option>
+                                    @endif
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                @endif
+            </div>
+            <div class="col-md-2 d-flex gap-2 justify-content-end">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Lọc</button>
+                @if($search || ($serviceCategory ?? '') || ($partCategory ?? ''))
+                    <a href="{{ route('staff.services-parts.index', ['tab' => $activeTab]) }}" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                @endif
+            </div>
         </form>
     </div>
 </div>
@@ -49,7 +104,8 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th class="ps-3" style="width: 80px;">ID</th>
+                                <th class="ps-3" style="width: 70px;">ID</th>
+                                <th>Hạng mục phân cấp</th>
                                 <th>Tên dịch vụ</th>
                                 <th>Mô tả</th>
                                 <th class="text-center">Thời lượng ước tính</th>
@@ -60,6 +116,12 @@
                             @forelse($services as $s)
                                 <tr>
                                     <td class="ps-3 text-muted font-monospace">#{{ $s->id }}</td>
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ $s->parent_category }}</span>
+                                        @if($s->sub_category)
+                                            <div class="small text-muted mt-1">{{ $s->sub_category }}</div>
+                                        @endif
+                                    </td>
                                     <td class="fw-bold text-dark">{{ $s->name }}</td>
                                     <td class="text-muted small" style="max-width: 400px;">{{ $s->description ?? '—' }}</td>
                                     <td class="text-center text-secondary small">
@@ -75,7 +137,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">Không tìm thấy dịch vụ nào.</td>
+                                    <td colspan="6" class="text-center text-muted py-4">Không tìm thấy dịch vụ nào.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -111,7 +173,12 @@
                                 <tr>
                                     <td class="ps-3 font-monospace fw-bold text-dark">{{ $p->code }}</td>
                                     <td class="fw-bold">{{ $p->name }}</td>
-                                    <td><span class="badge bg-light text-dark border">{{ $p->category }}</span></td>
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ $p->parent_category }}</span>
+                                        @if($p->sub_category)
+                                            <div class="small text-muted mt-1">{{ $p->sub_category }}</div>
+                                        @endif
+                                    </td>
                                     <td class="text-center">
                                         @if($p->stock_quantity <= 0)
                                             <span class="badge bg-danger">Hết hàng (0)</span>

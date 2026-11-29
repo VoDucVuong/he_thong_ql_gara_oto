@@ -23,6 +23,7 @@ class VehiclePolicy
         if ($user->isAdmin() || $user->isStaff()) {
             return true;
         }
+
         // Customer chỉ xem xe của mình
         return $user->isCustomer() && $user->customer?->id === $vehicle->customer_id;
     }

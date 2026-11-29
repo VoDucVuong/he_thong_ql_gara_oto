@@ -42,9 +42,9 @@ class Payment extends Model
     public function paymentMethodLabel(): string
     {
         return match ($this->payment_method) {
-            'cash'          => 'Tiền mặt',
+            'cash' => 'Tiền mặt',
             'bank_transfer' => 'Chuyển khoản',
-            default         => $this->payment_method,
+            default => $this->payment_method,
         };
     }
 
@@ -53,8 +53,8 @@ class Payment extends Model
         return match ($this->status) {
             'success' => 'Thành công',
             'pending' => 'Chờ xử lý',
-            'failed'  => 'Thất bại',
-            default   => $this->status,
+            'failed' => 'Thất bại',
+            default => $this->status,
         };
     }
 }

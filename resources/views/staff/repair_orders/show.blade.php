@@ -193,7 +193,7 @@
                             <div class="position-relative mb-3 pb-2 border-bottom">
                                 <div class="d-flex justify-content-between">
                                     <strong class="text-primary small">
-                                        {{ $h->from_status ? $h->from_status . ' → ' : '' }}{{ $h->to_status }}
+                                        {{ $h->from_status ? \App\Models\RepairOrder::labelForStatus($h->from_status) . ' → ' : '' }}{{ \App\Models\RepairOrder::labelForStatus($h->to_status) }}
                                     </strong>
                                     <span class="text-muted small">{{ $h->created_at->format('d/m/Y H:i') }}</span>
                                 </div>
@@ -343,6 +343,12 @@
 
     {{-- Hạng mục Dịch vụ & Phụ tùng --}}
     <div class="col-12">
+        @include('repair_orders.partials.ai_consultations', [
+            'recentAiConsultations' => $recentAiConsultations ?? collect(),
+            'canAddSuggestedServices' => $isMyOrder && $repairOrder->status === 'in_progress',
+            'addSuggestedRoute' => route('staff.repair-orders.suggested-services.add', $repairOrder),
+        ])
+
         {{-- Bảng Dịch vụ --}}
         <div class="card border-0 shadow-sm rounded-3 mb-4">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
@@ -568,10 +574,14 @@
                                 <label class="form-label fw-semibold">Chọn dịch vụ <span class="text-danger">*</span></label>
                                 <select name="service_id" class="form-select" required>
                                     <option value="">-- Chọn dịch vụ --</option>
-                                    @foreach($availableServices as $srv)
-                                        <option value="{{ $srv->id }}">
-                                            {{ $srv->name }} ({{ number_format($srv->price, 0, ',', '.') }} đ)
-                                        </option>
+                                    @foreach($availableServices->groupBy('parent_category') as $parentCat => $srvList)
+                                        <optgroup label="📂 {{ $parentCat }}">
+                                            @foreach($srvList as $srv)
+                                                <option value="{{ $srv->id }}">
+                                                    {{ $srv->sub_category ? '[' . $srv->sub_category . '] ' : '' }}{{ $srv->name }} ({{ number_format($srv->price, 0, ',', '.') }} đ)
+                                                </option>
+                                            @endforeach
+                                        </optgroup>
                                     @endforeach
                                 </select>
                             </div>
@@ -608,11 +618,15 @@
                                 <label class="form-label fw-semibold">Chọn phụ tùng <span class="text-danger">*</span></label>
                                 <select name="part_id" class="form-select" required>
                                     <option value="">-- Chọn phụ tùng --</option>
-                                    @foreach($availableParts as $p)
-                                        <option value="{{ $p->id }}" {{ $p->stock_quantity <= 0 ? 'disabled' : '' }}>
-                                            [{{ $p->code }}] {{ $p->name }} (Tồn: {{ $p->stock_quantity }} {{ $p->unit }}) - {{ number_format($p->price, 0, ',', '.') }} đ
-                                            @if($p->stock_quantity <= 0) [HẾT HÀNG] @endif
-                                        </option>
+                                    @foreach($availableParts->groupBy('parent_category') as $parentCat => $partsList)
+                                        <optgroup label="📂 {{ $parentCat }}">
+                                            @foreach($partsList as $p)
+                                                <option value="{{ $p->id }}" {{ $p->stock_quantity <= 0 ? 'disabled' : '' }}>
+                                                    [{{ $p->code }}] {{ $p->name }} {{ $p->sub_category ? '(' . $p->sub_category . ') ' : '' }}(Tồn: {{ $p->stock_quantity }} {{ $p->unit }}) - {{ number_format($p->price, 0, ',', '.') }} đ
+                                                    @if($p->stock_quantity <= 0) [HẾT HÀNG] @endif
+                                                </option>
+                                            @endforeach
+                                        </optgroup>
                                     @endforeach
                                 </select>
                             </div>

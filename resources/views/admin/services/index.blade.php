@@ -37,19 +37,49 @@
     </li>
 </ul>
 
-{{-- Tìm kiếm --}}
+{{-- Tìm kiếm & Bộ lọc hạng mục --}}
 <div class="card border-0 shadow-sm rounded-3 mb-4">
     <div class="card-body p-3">
-        <form method="GET" class="d-flex gap-2">
+        <form method="GET" class="row g-2 align-items-center">
             <input type="hidden" name="tab" value="{{ $tab }}">
-            <input type="text" name="search" value="{{ $search }}"
-                class="form-control" placeholder="Tìm theo mã dịch vụ, tên dịch vụ...">
-            <button type="submit" class="btn btn-primary px-4">
-                <i class="bi bi-search"></i>
-            </button>
-            @if($search)
-                <a href="{{ route('admin.services.index', ['tab' => $tab]) }}" class="btn btn-outline-secondary">Xóa tìm kiếm</a>
-            @endif
+            <div class="col-md-6">
+                <input type="text" name="search" value="{{ $search }}"
+                    class="form-control" placeholder="Tìm theo tên dịch vụ, mô tả...">
+            </div>
+            <div class="col-md-4">
+                <select name="category" class="form-select">
+                    <option value="">-- Tất cả nhóm dịch vụ --</option>
+                    @php
+                        $groupedCategories = collect($categories)->groupBy(function($cat) {
+                            return str_contains($cat, '>') ? trim(explode('>', $cat)[0]) : (str_contains($cat, '/') ? trim(explode('/', $cat)[0]) : 'Khác');
+                        });
+                    @endphp
+                    @foreach($groupedCategories as $parentName => $subCats)
+                        <optgroup label="📂 {{ $parentName }}">
+                            <option value="{{ $parentName }}" {{ ($category ?? '') === $parentName ? 'selected' : '' }}>
+                                -- Tất cả thuộc {{ $parentName }} --
+                            </option>
+                            @foreach($subCats as $c)
+                                @if($c !== $parentName)
+                                    <option value="{{ $c }}" {{ ($category ?? '') === $c ? 'selected' : '' }}>
+                                        {{ str_contains($c, '>') ? trim(explode('>', $c)[1]) : (str_contains($c, '/') ? trim(explode('/', $c)[1]) : $c) }}
+                                    </option>
+                                @endif
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2 justify-content-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>Lọc
+                </button>
+                @if($search || ($category ?? ''))
+                    <a href="{{ route('admin.services.index', ['tab' => $tab]) }}" class="btn btn-outline-secondary" title="Đặt lại">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                @endif
+            </div>
         </form>
     </div>
 </div>
@@ -60,7 +90,8 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-3" style="width: 80px;">ID</th>
+                        <th class="ps-3" style="width: 70px;">ID</th>
+                        <th>Hạng mục phân cấp</th>
                         <th>Tên dịch vụ</th>
                         <th>Đơn giá (VNĐ)</th>
                         <th>Thời lượng dự kiến</th>
@@ -73,9 +104,15 @@
                         <tr>
                             <td class="ps-3 font-monospace text-muted">#{{ $s->id }}</td>
                             <td>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ $s->parent_category }}</span>
+                                @if($s->sub_category)
+                                    <div class="small text-muted mt-1">{{ $s->sub_category }}</div>
+                                @endif
+                            </td>
+                            <td>
                                 <div class="fw-bold">{{ $s->name }}</div>
                                 @if($s->description)
-                                    <small class="text-muted text-truncate d-inline-block" style="max-width: 350px;">{{ $s->description }}</small>
+                                    <small class="text-muted text-truncate d-inline-block" style="max-width: 320px;">{{ $s->description }}</small>
                                 @endif
                             </td>
                             <td class="fw-semibold text-primary">
@@ -123,7 +160,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="7" class="text-center text-muted py-4">
                                 <i class="bi bi-inbox fs-2 d-block mb-2"></i>
                                 Không tìm thấy dịch vụ nào.
                             </td>

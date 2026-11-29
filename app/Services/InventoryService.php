@@ -28,14 +28,14 @@ class InventoryService
             $part->save();
 
             return InventoryTransaction::create([
-                'part_id'        => $part->id,
-                'type'           => 'import',
-                'quantity'       => $quantity,
+                'part_id' => $part->id,
+                'type' => 'import',
+                'quantity' => $quantity,
                 'reference_type' => null,
-                'reference_id'   => null,
-                'note'           => !empty($note) ? trim($note) : 'Nhập kho bổ sung',
-                'created_by'     => $userId,
-                'created_at'     => now(),
+                'reference_id' => null,
+                'note' => ! empty($note) ? trim($note) : 'Nhập kho bổ sung',
+                'created_by' => $userId,
+                'created_at' => now(),
             ]);
         });
     }
@@ -64,14 +64,14 @@ class InventoryService
             $part->save();
 
             return InventoryTransaction::create([
-                'part_id'        => $part->id,
-                'type'           => 'adjustment',
-                'quantity'       => $quantity,
+                'part_id' => $part->id,
+                'type' => 'adjustment',
+                'quantity' => $quantity,
                 'reference_type' => null,
-                'reference_id'   => null,
-                'note'           => trim($note),
-                'created_by'     => $userId,
-                'created_at'     => now(),
+                'reference_id' => null,
+                'note' => trim($note),
+                'created_by' => $userId,
+                'created_at' => now(),
             ]);
         });
     }
@@ -102,14 +102,14 @@ class InventoryService
 
             // Ghi log giao dịch xuất kho (import/export luôn dương)
             InventoryTransaction::create([
-                'part_id'        => $part->id,
-                'type'           => 'export',
-                'quantity'       => $quantity,
+                'part_id' => $part->id,
+                'type' => 'export',
+                'quantity' => $quantity,
                 'reference_type' => RepairOrder::class,
-                'reference_id'   => $order->id,
-                'note'           => "Xuất phụ tùng cho phiếu {$order->code}",
-                'created_by'     => $userId,
-                'created_at'     => now(),
+                'reference_id' => $order->id,
+                'note' => "Xuất phụ tùng cho phiếu {$order->code}",
+                'created_by' => $userId,
+                'created_at' => now(),
             ]);
 
             // Thêm hoặc cộng dồn phụ tùng vào phiếu với giá snapshot hiện tại
@@ -123,15 +123,16 @@ class InventoryService
                     'quantity' => $newQty,
                     'subtotal' => $newQty * $existingOrderPart->unit_price,
                 ]);
+
                 return $existingOrderPart->fresh();
             }
 
             return RepairOrderPart::create([
                 'repair_order_id' => $order->id,
-                'part_id'         => $part->id,
-                'quantity'        => $quantity,
-                'unit_price'      => $part->price,
-                'subtotal'        => $quantity * $part->price,
+                'part_id' => $part->id,
+                'quantity' => $quantity,
+                'unit_price' => $part->price,
+                'subtotal' => $quantity * $part->price,
             ]);
         });
     }
@@ -158,19 +159,19 @@ class InventoryService
 
             // Ghi log điều chỉnh hoàn kho (adjustment dương, giữ nguyên log export cũ)
             $logNote = "Hoàn kho do xóa phụ tùng khỏi phiếu {$order->code}";
-            if (!empty($reason)) {
+            if (! empty($reason)) {
                 $logNote .= " ({$reason})";
             }
 
             InventoryTransaction::create([
-                'part_id'        => $part->id,
-                'type'           => 'adjustment',
-                'quantity'       => $orderPart->quantity,
+                'part_id' => $part->id,
+                'type' => 'adjustment',
+                'quantity' => $orderPart->quantity,
                 'reference_type' => RepairOrder::class,
-                'reference_id'   => $order->id,
-                'note'           => $logNote,
-                'created_by'     => $userId,
-                'created_at'     => now(),
+                'reference_id' => $order->id,
+                'note' => $logNote,
+                'created_by' => $userId,
+                'created_at' => now(),
             ]);
 
             $orderPart->delete();
@@ -194,14 +195,14 @@ class InventoryService
 
                 // Ghi nhận giao dịch hoàn kho
                 InventoryTransaction::create([
-                    'part_id'        => $part->id,
-                    'type'           => 'adjustment',
-                    'quantity'       => $orderPart->quantity,
+                    'part_id' => $part->id,
+                    'type' => 'adjustment',
+                    'quantity' => $orderPart->quantity,
                     'reference_type' => RepairOrder::class,
-                    'reference_id'   => $order->id,
-                    'note'           => "Hoàn kho do hủy phiếu {$order->code}: {$cancelReason}",
-                    'created_by'     => $userId,
-                    'created_at'     => now(),
+                    'reference_id' => $order->id,
+                    'note' => "Hoàn kho do hủy phiếu {$order->code}: {$cancelReason}",
+                    'created_by' => $userId,
+                    'created_at' => now(),
                 ]);
             }
         });
@@ -215,23 +216,31 @@ class InventoryService
         $query = InventoryTransaction::with(['part', 'creator'])
             ->latest('id');
 
-        if (!empty($filters['part_id'])) {
+        if (! empty($filters['part_id'])) {
             $query->where('part_id', $filters['part_id']);
         }
 
-        if (!empty($filters['type'])) {
+        if (! empty($filters['category'])) {
+            $cat = trim($filters['category']);
+            $query->whereHas('part', function ($pq) use ($cat) {
+                $pq->where('category', $cat)
+                    ->orWhere('category', 'LIKE', "{$cat} >%");
+            });
+        }
+
+        if (! empty($filters['type'])) {
             $query->where('type', $filters['type']);
         }
 
-        if (!empty($filters['from_date'])) {
+        if (! empty($filters['from_date'])) {
             $query->whereDate('created_at', '>=', $filters['from_date']);
         }
 
-        if (!empty($filters['to_date'])) {
+        if (! empty($filters['to_date'])) {
             $query->whereDate('created_at', '<=', $filters['to_date']);
         }
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $s = trim($filters['search']);
             $query->where(function ($q) use ($s) {
                 $q->where('note', 'LIKE', "%{$s}%")

@@ -102,10 +102,21 @@
             color: var(--accent-color);
         }
 
+        .sidebar-heading {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.45);
+            padding: 1rem 1.5rem 0.25rem 1.5rem;
+        }
+
         /* Main Content Wrapper */
         .admin-wrapper {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
+            min-width: 0;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             transition: margin-left 0.3s ease;
@@ -150,6 +161,17 @@
                 margin-left: 0;
             }
         }
+
+        @media (max-width: 767.98px) {
+            .admin-topbar {
+                padding: 0 0.85rem;
+            }
+            .form-control:not(.form-control-sm),
+            .form-select:not(.form-select-sm),
+            .btn:not(.btn-sm):not(.btn-close) {
+                min-height: 42px;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -171,13 +193,19 @@
         </a>
 
         <nav class="sidebar-nav">
+            @php $lastSection = null; @endphp
             @foreach($visibleItems as $item)
                 @php
+                    $section = $item['section'] ?? null;
                     $isActive = false;
                     if (isset($item['route']) && Route::has($item['route'])) {
                         $isActive = request()->routeIs($item['route']) || request()->routeIs($item['route'] . '.*');
                     }
                 @endphp
+                @if($section && $section !== $lastSection)
+                    @php $lastSection = $section; @endphp
+                    <div class="sidebar-heading">{{ $section }}</div>
+                @endif
                 <a href="{{ isset($item['route']) && Route::has($item['route']) ? route($item['route']) : '#' }}"
                    class="sidebar-link {{ $isActive ? 'active' : '' }}">
                     <i class="bi {{ $item['icon'] }}"></i>
@@ -198,13 +226,19 @@
         </div>
         <div class="offcanvas-body p-0">
             <nav class="sidebar-nav">
+                @php $lastSectionMobile = null; @endphp
                 @foreach($visibleItems as $item)
                     @php
+                        $section = $item['section'] ?? null;
                         $isActive = false;
                         if (isset($item['route']) && Route::has($item['route'])) {
                             $isActive = request()->routeIs($item['route']) || request()->routeIs($item['route'] . '.*');
                         }
                     @endphp
+                    @if($section && $section !== $lastSectionMobile)
+                        @php $lastSectionMobile = $section; @endphp
+                        <div class="sidebar-heading">{{ $section }}</div>
+                    @endif
                     <a href="{{ isset($item['route']) && Route::has($item['route']) ? route($item['route']) : '#' }}"
                        class="sidebar-link {{ $isActive ? 'active' : '' }}">
                         <i class="bi {{ $item['icon'] }}"></i>
@@ -314,6 +348,15 @@
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.alert-success.alert-dismissible').forEach(function (alertEl) {
+                setTimeout(function () {
+                    bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                }, 4000);
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

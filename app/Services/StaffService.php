@@ -43,7 +43,7 @@ class StaffService
             'status' => $data['status'],
         ];
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $payload['password'] = Hash::make($data['password']);
         }
 
