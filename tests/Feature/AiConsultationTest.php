@@ -12,7 +12,6 @@ use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class AiConsultationTest extends TestCase
@@ -93,9 +92,6 @@ class AiConsultationTest extends TestCase
             'status' => 'active',
         ]);
         $this->brakeKb->services()->sync([$this->brakeService->id]);
-
-        RateLimiter::clear("ai-consult:{$this->customerUser1->id}");
-        RateLimiter::clear("ai-consult:{$this->customerUser2->id}");
     }
 
     public function test_admin_can_crud_symptom_knowledge_base_and_non_admin_is_blocked(): void

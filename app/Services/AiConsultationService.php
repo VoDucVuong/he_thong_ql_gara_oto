@@ -12,14 +12,11 @@ use App\Models\Vehicle;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 use Throwable;
 
 class AiConsultationService
 {
-    public const MAX_REQUESTS_PER_HOUR = 5;
-
     public const DISCLAIMER = 'Kết quả AI chỉ mang tính tham khảo, cần kiểm tra thực tế tại gara.';
 
     public function __construct(
@@ -27,7 +24,7 @@ class AiConsultationService
     ) {}
 
     /**
-     * Thực hiện tư vấn triệu chứng bằng AI (có rate limit, lọc PII, fallback từ knowledge base).
+     * Thực hiện tư vấn triệu chứng bằng AI (lọc PII, fallback từ knowledge base).
      */
     public function consult(Customer $customer, User $user, string $question, ?int $vehicleId = null): AiConsultation
     {
@@ -84,14 +81,6 @@ class AiConsultationService
         ]);
 
         return $consultation->fresh();
-    }
-
-    /**
-     * Số lượt hỏi còn lại trong giờ hiện tại.
-     */
-    public function remainingAttempts(User $user): int
-    {
-        return RateLimiter::remaining("ai-consult:{$user->id}", self::MAX_REQUESTS_PER_HOUR);
     }
 
     /**

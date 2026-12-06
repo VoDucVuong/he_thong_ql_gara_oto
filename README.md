@@ -109,7 +109,7 @@ Sau khi chạy `php artisan migrate:fresh --seed`, hệ thống tạo sẵn các
 ### Khách hàng (Customer)
 - **Theo dõi xe & Tiến độ sửa chữa:** Xem danh sách xe cá nhân, lịch sử bảo dưỡng, chi tiết trạng thái phiếu sửa chữa theo thời gian thực.
 - **Hóa đơn & Thông báo:** Xem và in hóa đơn dịch vụ; nhận thông báo khi trạng thái phiếu thay đổi (kể cả khi hoàn tất sẵn sàng bàn giao hoặc hủy phiếu).
-- **Trợ lý AI chẩn đoán triệu chứng:** Nhập triệu chứng + chọn xe để nhận phân tích nguyên nhân, hạng mục cần kiểm tra và gợi ý dịch vụ thực tế của gara (giới hạn 5 lượt/giờ, lọc dữ liệu nhạy cảm PII trước khi gửi AI), đánh giá hữu ích/không hữu ích.
+- **Trợ lý AI chẩn đoán triệu chứng:** Nhập triệu chứng + chọn xe để nhận phân tích nguyên nhân, hạng mục cần kiểm tra và gợi ý dịch vụ thực tế của gara (lọc dữ liệu nhạy cảm PII trước khi gửi AI), đánh giá hữu ích/không hữu ích.
 
 ---
 
@@ -133,8 +133,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    U["Khách hàng mô tả triệu chứng (+ chọn xe)"] --> R["Kiểm tra Rate Limit (5 lượt/giờ)"]
-    R --> K["Tìm kiếm từ khóa trong symptom_knowledge_base"]
+    U["Khách hàng mô tả triệu chứng (+ chọn xe)"] --> K["Tìm kiếm từ khóa trong symptom_knowledge_base"]
     K --> P["Lọc PII (chỉ gửi triệu chứng, hãng/mẫu/năm xe, tri thức & dịch vụ thật)"]
     P --> AI{"Gọi AI Provider (timeout 10s)"}
     AI -->|"JSON hợp lệ"| V["Ánh xạ suggested_services về ID dịch vụ thật"]
