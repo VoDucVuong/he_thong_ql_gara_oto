@@ -1037,10 +1037,24 @@ class DatabaseSeeder extends Seeder
             'question' => 'Xe Toyota Camry của tôi khi đạp phanh phát ra tiếng rít chói tai là bị làm sao?',
             'context' => 'Xe đi được 38.000km, bảo dưỡng định kỳ gần nhất cách đây 6 tháng',
             'ai_response' => [
-                'diagnostic' => 'Nhiều khả năng má phanh trước đã mòn chạm cữ cảnh báo kim loại hoặc đĩa phanh bị dính cát đá bẩn.',
-                'recommended_services' => ['Bảo dưỡng hệ thống phanh 4 bánh'],
-                'urgency' => 'Cao',
-                'estimated_cost' => '450.000đ - 1.400.000đ',
+                'summary' => 'Tiếng rít chói tai khi đạp phanh thường xuất phát từ má phanh đã mòn tới gờ cảnh báo kim loại hoặc bề mặt đĩa phanh bám bụi cát.',
+                'possible_causes' => [
+                    'Má phanh trước đã mòn hết lớp ma sát chạm cữ cảnh báo kim loại.',
+                    'Đĩa phanh bám bụi bẩn, cát đá hoặc bị xước nhẹ.',
+                ],
+                'recommended_checks' => [
+                    'Kiểm tra độ dày má phanh 4 bánh (nên thay nếu dưới 3mm).',
+                    'Vệ sinh cùm phanh, tra mỡ ắc phanh và kiểm tra bề mặt đĩa phanh.',
+                ],
+                'suggested_services' => [
+                    [
+                        'id' => $serviceBrake->id,
+                        'name' => $serviceBrake->name,
+                    ],
+                ],
+                'severity' => 'high',
+                'warning' => 'Cần kiểm tra sớm để tránh làm xước hỏng đĩa phanh và đảm bảo an toàn khi phanh gấp.',
+                'is_fallback' => false,
             ],
             'feedback' => 'helpful',
             'rating' => 5,
